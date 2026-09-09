@@ -93,7 +93,7 @@ export const fathimaRoshini: EngineerProfile = {
   },
   summary: "Final-year B.Tech AI Engineering student with hands-on experience in full-stack development and machine learning. Proficient in Flutter, REST APIs, Python, TensorFlow, and cloud deployment. Currently building enterprise-grade applications at Ozmo Innovations.",
   activities: [
-    "Smart India Hackathon 2025 — National-level AI/ML project competition finalist",
+    "Robotics Developer — Built AIRGUARDIAN AI drone (IEDC supported) & AIROB path-following bot car",
     "NASA Space Apps Challenge — Global hackathon participant",
     "AIROB (IEEE SB College of Engineering Karunagappally) — Built AI-powered path-following bot car",
     "Member, IEDC — Innovation & Entrepreneurship Development Centre, BMCE",
@@ -379,7 +379,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     type: 'Education',
     description: 'Specializing in Artificial Intelligence, Machine Learning, Neural Networks, Computer Vision, and Software Engineering.',
     achievements: [
-      'Smart India Hackathon 2025 — National-level AI/ML project competition finalist',
+      'Robotics Developer — Engineered AIRGUARDIAN AI drone (IEDC supported) & AIROB bot car',
       'NASA Space Apps Challenge — Global hackathon participant',
       'AIROB (IEEE SB College of Engineering Karunagappally) — Built AI path-following bot car',
       'Active Member in IEDC (Innovation & Entrepreneurship Centre) & IEEE Student Branch WIC'

@@ -169,7 +169,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onOpenFile, onExecut
                   <Cpu className="w-4 h-4 text-emerald-400" /> AI Engineer & Full Stack Developer
                 </div>
                 <div className="text-editor-muted text-[11px] leading-relaxed">
-                  Full Stack Intern @ Ozmo Innovations • SIH 2025 Finalist • NASA Space Apps Participant
+                  Full Stack Intern @ Ozmo Innovations • Robotics Developer • NASA Space Apps Participant
                 </div>
               </div>
             </div>

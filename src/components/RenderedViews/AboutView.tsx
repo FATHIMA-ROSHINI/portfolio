@@ -114,10 +114,10 @@ export const AboutView: React.FC = () => {
               <span className="text-[11px] font-mono text-amber-400">Achieved</span>
             </div>
             <h4 className="text-base font-bold text-editor-fg flex items-center gap-2 mt-1">
-              <Award className="w-4 h-4 text-amber-400" /> National Hackathons & Product Innovations
+              <Award className="w-4 h-4 text-amber-400" /> Robotics Development & Product Innovations
             </h4>
             <p className="text-xs text-editor-muted mt-1 leading-relaxed">
-              Smart India Hackathon 2025 Finalist • NASA Space Apps Challenge Participant • Built AIRGUARDIAN AI drone (IEDC supported), RESP-AI acoustic classifier, and AIROB path-following bot car. Active leader in IEEE WIC & IEDC BMCE.
+              Robotics Developer • NASA Space Apps Challenge Participant • Built AIRGUARDIAN AI drone (IEDC supported), RESP-AI acoustic classifier, and AIROB path-following bot car. Active leader in IEEE WIC & IEDC BMCE.
             </p>
           </div>
 
