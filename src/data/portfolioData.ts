@@ -1,4 +1,6 @@
 import type { FileItem, Project, SkillCategory, ExperienceItem, CertificateItem } from '../types/portfolio';
+import avatarFullImg from '../assets/avatar_full.jpg';
+import avatarPortraitImg from '../assets/avatar_portrait.jpg';
 
 export const PERSONAL_INFO = {
   name: 'Fathima Roshini Siyad',
@@ -13,8 +15,8 @@ export const PERSONAL_INFO = {
   portfolioRepo: 'https://github.com/FATHIMA-ROSHINI/portfolio',
   portfolioSite: 'https://fathimaroshini.github.io/portfolio',
   status: 'Full Stack Developer Intern @ Ozmo Innovations',
-  avatarFull: '/avatar_full.jpg',
-  avatarPortrait: '/avatar_portrait.jpg',
+  avatarFull: avatarFullImg,
+  avatarPortrait: avatarPortraitImg,
   education: {
     degree: 'Bachelor of Technology in Artificial Intelligence',
     institution: 'BMCE, Sasthamcotta (KTU), Kerala',
