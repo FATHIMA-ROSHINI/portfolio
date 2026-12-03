@@ -56,7 +56,7 @@ export function App() {
     {
       id: 'init-1',
       type: 'system',
-      content: 'MARK-FR // LADY IRON MAN HUD ONLINE. Type "help" for commands.',
+      content: 'MARK-FR // HUD ONLINE. Type "help" for commands.',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
@@ -288,7 +288,7 @@ export function App() {
       <footer className="relative z-10 border-t border-amber-400/20 bg-black/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
           <div className="uppercase tracking-wider">
-            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> // LADY IRON MAN STUDIO
+            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> // WEB &amp; AI STUDIO
           </div>
           <div className="flex items-center gap-5 uppercase tracking-wider">
             <a href="#work" className="hover:text-amber-300 transition-colors">

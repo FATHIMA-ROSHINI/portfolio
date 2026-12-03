@@ -76,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-widest text-amber-300 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
-              <span>MARK-FR // LADY IRON MAN</span>
+              <span>MARK-FR // WEB &amp; AI STUDIO</span>
             </div>
           </div>
         </a>

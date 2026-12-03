@@ -12,7 +12,7 @@ export const PERSONAL_INFO = {
   name: 'Fathima Roshini Siyad',
   shortName: 'Fathima Roshini',
   monogram: 'MARK // FR',
-  roleHeadline: 'Lady Iron Man Studio — Freelance Web Builder & AI Architect',
+  roleHeadline: 'Freelance Web Builder & AI Architect',
   alias: '@FATHIMA-ROSHINI',
   bio: 'Armored in code, 3D WebGL, and AI engineering. I partner with founders, creators, and teams to build sleek minimal websites, full-stack web & Flutter apps, and intelligent products.',
   location: 'Thiruvananthapuram, Kerala, India (Remote Worldwide)',

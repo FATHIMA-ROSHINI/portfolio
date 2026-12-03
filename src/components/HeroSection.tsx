@@ -48,7 +48,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="lg:col-span-7 space-y-7 z-10">
           <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-amber-400/45 bg-black/80 backdrop-blur-md text-[11px] font-mono uppercase tracking-widest">
             <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-            <span className="text-amber-300 font-bold">LADY IRON MAN STUDIO</span>
+            <span className="text-amber-300 font-bold">FULL-STACK DEVELOPER</span>
             <span className="text-zinc-500">//</span>
             <span className="text-white">FREELANCE WEB &amp; AI ARCHITECT</span>
           </div>
@@ -58,7 +58,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               Precision <span className="text-gradient-accent">3D Websites</span> &amp; AI Systems Built Like Armor.
             </h1>
             <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl">
-              I&apos;m <strong className="text-white">{PERSONAL_INFO.name}</strong> — Full-Stack Developer &amp; B.Tech AI Engineer. Forged in obsidian black, crisp white, and gold, I build high-converting 3D landing pages, Flutter/React apps, and AI products for founders ready to stand out.
+              I&apos;m <strong className="text-white">{PERSONAL_INFO.name}</strong> — Full-Stack Developer &amp; B.Tech AI Engineer. I build high-converting 3D landing pages, Flutter/React apps, and AI products for founders ready to stand out.
             </p>
           </div>
 
