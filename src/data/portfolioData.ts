@@ -17,6 +17,7 @@ export const PERSONAL_INFO = {
   bio: 'Armored in code, 3D WebGL, and AI engineering. I partner with founders, creators, and teams to build sleek minimal websites, full-stack web & Flutter apps, and intelligent products.',
   location: 'Thiruvananthapuram, Kerala, India (Remote Worldwide)',
   email: 'rxzrosh@gmail.com',
+  web3formsAccessKey: import.meta.env.VITE_WEB3FORMS_KEY || '',
   github: 'https://github.com/FATHIMA-ROSHINI',
   linkedin: 'https://www.linkedin.com/in/fathima-roshini-siyad-8477292b3',
   portfolioRepo: 'https://github.com/FATHIMA-ROSHINI/portfolio',

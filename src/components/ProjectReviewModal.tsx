@@ -18,7 +18,7 @@ interface ProjectReviewModalProps {
   initialTab?: 'overview' | 'review';
   reviews: WorkReview[];
   onClose: () => void;
-  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; review: WorkReview }>;
+  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; emailSent: boolean; review: WorkReview }>;
   onCollabWithProject: (project: Project) => void;
 }
 
@@ -84,6 +84,8 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
     setSubmitMessage(
       result.persistedToDb
         ? `✓ Review published to public database for ${project.title}!`
+        : result.emailSent
+        ? `✓ Review logged & emailed to Fathima for ${project.title}!`
         : `✓ Review logged locally for ${project.title}.`
     );
   };

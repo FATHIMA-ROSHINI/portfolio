@@ -16,7 +16,7 @@ import { audioEngine } from '../utils/audio';
 interface ReviewCollabHubProps {
   reviews: WorkReview[];
   reviewsBackendLive: boolean;
-  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; review: WorkReview }>;
+  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; emailSent: boolean; review: WorkReview }>;
   onStartCollab: (prefillSummary: string) => void;
 }
 
@@ -44,6 +44,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState<{
     persistedToDb: boolean;
+    emailSent: boolean;
     review: WorkReview;
   } | null>(null);
 
@@ -273,9 +274,11 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
               <div className="text-amber-200 font-semibold">
                 {submittedResult.persistedToDb
                   ? '✓ Published to public database & notified Fathima!'
+                  : submittedResult.emailSent
+                  ? '✓ Saved & emailed directly to Fathima (rxzrosh@gmail.com)!'
                   : '✓ Saved locally. Send a copy directly to Fathima:'}
               </div>
-              {!submittedResult.persistedToDb && (
+              {!submittedResult.persistedToDb && !submittedResult.emailSent && (
                 <a
                   href={buildMailtoForReview(submittedResult.review)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold uppercase"

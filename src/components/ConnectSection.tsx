@@ -111,7 +111,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
           Launch Your <span className="text-gradient-accent">Next Website</span>
         </h2>
         <p className="text-zinc-400 text-base leading-relaxed">
-          Submit your project brief below to send directly to Fathima&apos;s Gmail inbox and project database.
+          Submit your project brief below to send directly to Fathima&apos;s Gmail inbox ({PERSONAL_INFO.email}).
         </p>
       </div>
 
