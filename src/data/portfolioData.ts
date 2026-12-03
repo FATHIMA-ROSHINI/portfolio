@@ -380,7 +380,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     achievements: [
       'Robotics Developer — Built AIRGUARDIAN AI drone (IEDC supported) & AIROB bot car',
       'NASA Space Apps Challenge — Global hackathon participant',
-      'Active Member — IEDC BMCE & IEEE Student Branch (WIC)'
+      'Active Member — IEDC BMCE & IEEE Women in Computing (WIC)'
     ],
     tech: ['AI/ML', 'Computer Vision', 'Deep Learning', 'Python', 'React', 'Dart']
   }
