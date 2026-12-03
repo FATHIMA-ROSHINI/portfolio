@@ -1,411 +1,330 @@
 import { useState, useEffect } from 'react';
-import type { 
-  ThemeName, 
-  ViewMode, 
-  ActiveSidebarTab, 
-  FileItem, 
-  Project, 
-  TerminalLog, 
-  ThreeDConfig 
+import type {
+  ThemeName,
+  ThreeDConfig,
+  Project,
+  WorkReview,
+  CollabDraft,
+  TerminalLog
 } from './types/portfolio';
-import { INITIAL_FILES, PROJECTS, PERSONAL_INFO } from './data/portfolioData';
-import { Background3D } from './components/Background3D';
-import { HeaderBar } from './components/HeaderBar';
-import { ActivityBar } from './components/ActivityBar';
-import { FileExplorer } from './components/FileExplorer';
-import { EditorTabs } from './components/EditorTabs';
-import { CodeViewer } from './components/CodeViewer';
-import { TerminalPanel } from './components/TerminalPanel';
-import { StatusBar } from './components/StatusBar';
-import { ProjectModal } from './components/ProjectModal';
+import { PERSONAL_INFO, PROJECTS } from './data/portfolioData';
+import { Scene3DCanvas } from './components/Scene3DCanvas';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/HeroSection';
+import { ServicesSection } from './components/ServicesSection';
+import { WorkShowcase } from './components/WorkShowcase';
+import { ReviewCollabHub } from './components/ReviewCollabHub';
+import { CredentialsSection } from './components/CredentialsSection';
+import { ConnectSection } from './components/ConnectSection';
+import { ProjectReviewModal } from './components/ProjectReviewModal';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
-
-// Rendered Views
-import { OverviewView } from './components/RenderedViews/OverviewView';
-import { AboutView } from './components/RenderedViews/AboutView';
-import { SkillsView } from './components/RenderedViews/SkillsView';
-import { ProjectsView } from './components/RenderedViews/ProjectsView';
-import { ExperienceView } from './components/RenderedViews/ExperienceView';
-import { CertificatesView } from './components/RenderedViews/CertificatesView';
-import { ContactView } from './components/RenderedViews/ContactView';
-import { TerminalView } from './components/RenderedViews/TerminalView';
-
+import { DevTerminalDrawer } from './components/DevTerminalDrawer';
 import { audioEngine } from './utils/audio';
 import confetti from 'canvas-confetti';
 
+const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
+
 export function App() {
-  // Theme & 3D Config
-  const [theme, setTheme] = useState<ThemeName>('vscode-dark');
+  const [theme, setTheme] = useState<ThemeName>('obsidian-bw');
   const [soundMuted, setSoundMuted] = useState(false);
   const [threeDConfig, setThreeDConfig] = useState<ThreeDConfig>({
     enabled: true,
-    shape: 'icosahedron',
+    shape: 'arcReactor',
     speed: 1,
     particleDensity: 'high',
-    colorMode: 'theme',
-    cameraAnimation: true,
     interactiveMouse: true
   });
 
-  // Editor Layout State
-  const [files] = useState<FileItem[]>(INITIAL_FILES);
-  const [openFileIds, setOpenFileIds] = useState<string[]>(['overview', 'aboutme', 'projects', 'skills']);
-  const [activeFileId, setActiveFileId] = useState<string>('overview');
-  const [viewMode, setViewMode] = useState<ViewMode>('rendered');
+  const [reviews, setReviews] = useState<WorkReview[]>(() => {
+    try {
+      const saved = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as WorkReview[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
-  // Sidebar & Bottom Panel
-  const [activeSidebarTab, setActiveSidebarTab] = useState<ActiveSidebarTab>('explorer');
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
-  const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
-
-  // Modals & Project detail
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [modalInitialTab, setModalInitialTab] = useState<'overview' | 'review'>('overview');
+  const [collabDraft, setCollabDraft] = useState<CollabDraft | null>(null);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
 
-  // Terminal Logs
   const [terminalLogs, setTerminalLogs] = useState<TerminalLog[]>([
     {
       id: 'init-1',
       type: 'system',
-      content: 'Fathima Roshini Editor Engine v3.4.0 Initialized.',
-      timestamp: new Date().toLocaleTimeString()
-    },
-    {
-      id: 'init-2',
-      type: 'success',
-      content: 'Three.js 3D WebGL background initialized. Type "help" in shell for commands.',
+      content: 'MARK-FR // LADY IRON MAN HUD ONLINE. Type "help" for commands.',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
 
-  // Sync theme to root html element attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // File Handlers
-  const handleOpenFile = (fileId: string) => {
-    if (!openFileIds.includes(fileId)) {
-      setOpenFileIds(prev => [...prev, fileId]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+    } catch {
+      // Ignore storage quota errors
     }
-    setActiveFileId(fileId);
+  }, [reviews]);
+
+  const handleAddReview = (payload: Omit<WorkReview, 'id' | 'createdAt'>) => {
+    const newReview: WorkReview = {
+      ...payload,
+      id: `rev-${Date.now()}`,
+      createdAt: new Date().toLocaleDateString()
+    };
+    setReviews((prev) => [newReview, ...prev]);
   };
 
-  const handleCloseTab = (fileId: string) => {
-    if (openFileIds.length <= 1) return; // Keep at least 1 tab open
-    const newOpen = openFileIds.filter(id => id !== fileId);
-    setOpenFileIds(newOpen);
-    if (activeFileId === fileId) {
-      setActiveFileId(newOpen[newOpen.length - 1]);
-    }
+  const handleCollabWithProject = (project: Project) => {
+    setCollabDraft({
+      mode: 'collab',
+      serviceIds: ['landing-3d'],
+      timeline: '2–4 Weeks (Standard)',
+      budgetTier: 'Growth Studio',
+      referenceProject: project.title,
+      summaryText: `I reviewed your "${project.title}" build and would love to collaborate / commission something similar (${project.techStack.slice(0, 4).join(', ')}).`
+    });
+    document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const activeFile = files.find(f => f.id === activeFileId) || files[0];
-  const openFiles = files.filter(f => openFileIds.includes(f.id));
+  const handleStartCollab = (prefillSummary: string) => {
+    setCollabDraft({
+      mode: 'collab',
+      serviceIds: ['landing-3d'],
+      timeline: '2–4 Weeks (Standard)',
+      budgetTier: 'Growth Studio',
+      summaryText: prefillSummary
+    });
+    document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
-  // Shell Command Processor
+  const handleNavigateSection = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const handleExecuteCommand = (cmd: string) => {
     const trimmed = cmd.trim();
     const parts = trimmed.split(' ');
     const mainCmd = parts[0].toLowerCase();
     const arg = parts.slice(1).join(' ').toLowerCase();
 
-    // Log input command
-    const newLogs: TerminalLog[] = [
-      ...terminalLogs,
-      {
-        id: `cmd-${Date.now()}`,
-        type: 'input',
-        content: trimmed,
-        timestamp: new Date().toLocaleTimeString()
-      }
-    ];
+    if (mainCmd === 'clear') {
+      setTerminalLogs([]);
+      return;
+    }
 
     let outputText = '';
     let logType: TerminalLog['type'] = 'output';
 
     switch (mainCmd) {
       case 'help':
-        outputText = `Available Portfolio Commands:
-• help           : Show this help command list
-• ls             : List all files in portfolio workspace
-• cat <filename> : Open and view file content (e.g., cat AboutMe.ts)
-• clear          : Clear terminal history
-• about          : View summary bio for Fathima Roshini
-• skills         : Print core technical skill proficiencies
-• projects       : List featured software engineering projects
-• contact        : Print contact info & links
-• theme <name>   : Switch theme (vscode-dark, cyber-neon, dracula, synthwave, obsidian-gold)
-• 3d toggle      : Toggle 3D WebGL background scene ON/OFF
-• 3d shape <type>: Change 3D geometry shape (icosahedron, torusKnot, crystalGrid, constellation, globe)
-• sudo hire      : Trigger high-priority recruitment protocol 🎉
-• matrix         : Enter matrix digital stream mode
-• date           : Show current local time
-• whoami         : Display active session user profile`;
+        outputText = `HUD Commands:
+• services       : Jump to Armor Systems & Scope Builder
+• projects       : List deployed builds
+• reviews        : Jump to Work Review & Alliance hub
+• contact        : Print direct channels
+• theme <name>   : obsidian-bw | stealth-matte | titanium-chrome
+• 3d toggle      : Toggle 3D Arc Reactor stage
+• 3d shape <id>  : arcReactor | armorLattice | hudGlobe | gyroCore
+• sudo hire      : Engage commission protocol
+• clear          : Clear output`;
         break;
-
-      case 'ls':
-        outputText = files.map(f => `📄 ${f.name.padEnd(20)} [${f.description}]`).join('\n');
+      case 'services':
+        handleNavigateSection('services');
+        outputText = 'Navigated to Armor Systems & Scope Builder.';
+        logType = 'success';
         break;
-
-      case 'cat':
-        if (!arg) {
-          outputText = 'Usage: cat <filename> (e.g. cat AboutMe.ts)';
-          logType = 'error';
-        } else {
-          const matched = files.find(f => f.name.toLowerCase() === arg || f.id.toLowerCase() === arg);
-          if (matched) {
-            handleOpenFile(matched.id);
-            outputText = `Opened tab [${matched.name}]. File preview rendered.`;
-            logType = 'success';
-          } else {
-            outputText = `Error: File "${arg}" not found. Type "ls" to list files.`;
-            logType = 'error';
-          }
-        }
-        break;
-
-      case 'clear':
-        setTerminalLogs([]);
-        return;
-
-      case 'about':
-        handleOpenFile('aboutme');
-        outputText = `${PERSONAL_INFO.name} — ${PERSONAL_INFO.title}\n${PERSONAL_INFO.bio}\nLocation: ${PERSONAL_INFO.location}`;
-        break;
-
-      case 'skills':
-        handleOpenFile('skills');
-        outputText = `Skills overview loaded. React, Next.js, TypeScript, Three.js, Node.js, Python, PostgreSQL, REST APIs.`;
-        break;
-
       case 'projects':
-        handleOpenFile('projects');
-        outputText = PROJECTS.map(p => `• [${p.title}] — ${p.description}`).join('\n');
+        handleNavigateSection('work');
+        outputText = PROJECTS.map((p) => `• ${p.title} [${p.category}]`).join('\n');
         break;
-
+      case 'reviews':
+        handleNavigateSection('reviews');
+        outputText = `Navigated to Review & Alliance Hub (${reviews.length} local reviews).`;
+        logType = 'success';
+        break;
       case 'contact':
-        handleOpenFile('contact');
+        handleNavigateSection('connect');
         outputText = `Email: ${PERSONAL_INFO.email}\nGitHub: ${PERSONAL_INFO.github}\nLinkedIn: ${PERSONAL_INFO.linkedin}`;
         break;
-
       case 'theme':
-        if (['vscode-dark', 'cyber-neon', 'one-dark', 'dracula', 'synthwave', 'obsidian-gold'].includes(arg)) {
+        if (['obsidian-bw', 'stealth-matte', 'titanium-chrome'].includes(arg)) {
           setTheme(arg as ThemeName);
-          outputText = `Theme switched to "${arg}".`;
+          outputText = `Armor finish switched to "${arg}".`;
           logType = 'success';
         } else {
-          outputText = `Invalid theme. Available: vscode-dark, cyber-neon, one-dark, dracula, synthwave, obsidian-gold.`;
+          outputText = 'Finishes: obsidian-bw, stealth-matte, titanium-chrome';
           logType = 'error';
         }
         break;
-
       case '3d':
         if (arg === 'toggle') {
-          setThreeDConfig(prev => ({ ...prev, enabled: !prev.enabled }));
-          outputText = `3D Background toggled.`;
+          setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }));
+          outputText = 'Toggled 3D Arc Reactor stage.';
           logType = 'success';
         } else if (arg.startsWith('shape ')) {
-          const s = arg.replace('shape ', '');
-          if (['icosahedron', 'torusKnot', 'crystalGrid', 'particleConstellation', 'wireframeGlobe'].includes(s)) {
-            setThreeDConfig(prev => ({ ...prev, shape: s as ThreeDConfig['shape'] }));
-            outputText = `3D geometry shape set to "${s}".`;
+          const shapeArg = parts.slice(2).join('');
+          if (['arcReactor', 'armorLattice', 'hudGlobe', 'gyroCore'].includes(shapeArg)) {
+            setThreeDConfig((prev) => ({ ...prev, shape: shapeArg as ThreeDConfig['shape'] }));
+            outputText = `3D core switched to ${shapeArg}.`;
             logType = 'success';
           } else {
-            outputText = `Available shapes: icosahedron, torusKnot, crystalGrid, particleConstellation, wireframeGlobe`;
+            outputText = 'Shapes: arcReactor, armorLattice, hudGlobe, gyroCore';
             logType = 'error';
           }
         } else {
-          outputText = `Usage: 3d toggle | 3d shape <shape_name>`;
+          outputText = 'Usage: 3d toggle | 3d shape <arcReactor|armorLattice|hudGlobe|gyroCore>';
         }
         break;
-
       case 'sudo':
         if (arg === 'hire') {
           audioEngine.playSuccess();
           confetti({
-            particleCount: 150,
-            spread: 90,
-            origin: { y: 0.5 }
+            particleCount: 110,
+            spread: 85,
+            colors: ['#f5c542', '#ffffff', '#d4af37'],
+            origin: { y: 0.6 }
           });
-          outputText = `🎉 RECRUITMENT PROTOCOL ENGAGED!
-Fathima Roshini status set to [HIRED]!
-Sending direct notification to ${PERSONAL_INFO.email}... Thank you for your consideration!`;
+          handleNavigateSection('connect');
+          outputText = `MARK-FR COMMISSION PROTOCOL ENGAGED! Ready at #connect or ${PERSONAL_INFO.email}.`;
           logType = 'success';
         } else {
-          outputText = `Permission denied: sudo ${arg}. Try "sudo hire".`;
+          outputText = `Unknown sudo target "${arg}". Try "sudo hire".`;
           logType = 'error';
         }
         break;
-
-      case 'matrix':
-        outputText = `01000110 01000001 01010100 01001000 01001001 01001101 01000001\n01010010 01001111 01010011 01001000 01001001 01001110 01001001\nMatrix rain simulation active. Decoding quantum developer interface...`;
-        logType = 'system';
-        break;
-
-      case 'date':
-        outputText = new Date().toString();
-        break;
-
-      case 'whoami':
-        outputText = `User: Guest Visitor (@portfolio-guest)\nPermissions: Read, Execute, Interactive Explorer`;
-        break;
-
       default:
-        outputText = `Command not recognized: "${trimmed}". Type "help" for available commands.`;
+        outputText = `Unknown command "${trimmed}". Type "help".`;
         logType = 'error';
         break;
     }
 
-    setTerminalLogs([
-      ...newLogs,
+    setTerminalLogs((prev) => [
+      ...prev,
       {
-        id: `out-${Date.now()}`,
+        id: `in-${Date.now()}`,
+        type: 'input',
+        content: trimmed,
+        timestamp: new Date().toLocaleTimeString()
+      },
+      {
+        id: `out-${Date.now() + 1}`,
         type: logType,
         content: outputText,
         timestamp: new Date().toLocaleTimeString()
       }
     ]);
-  };
-
-  // Helper to render appropriate tab content
-  const renderTabContent = (fileId: string) => {
-    switch (fileId) {
-      case 'overview':
-        return <OverviewView onOpenFile={handleOpenFile} onExecuteCommand={handleExecuteCommand} />;
-      case 'aboutme':
-        return <AboutView />;
-      case 'skills':
-        return <SkillsView />;
-      case 'projects':
-        return <ProjectsView onSelectProject={setSelectedProject} />;
-      case 'experience':
-        return <ExperienceView />;
-      case 'certificates':
-        return <CertificatesView />;
-      case 'contact':
-        return <ContactView />;
-      case 'terminal':
-        return <TerminalView logs={terminalLogs} onExecuteCommand={handleExecuteCommand} onClearLogs={() => setTerminalLogs([])} />;
-      default:
-        return <OverviewView onOpenFile={handleOpenFile} onExecuteCommand={handleExecuteCommand} />;
-    }
+    setIsTerminalOpen(true);
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden flex flex-col bg-editor-bg text-editor-fg font-body">
-      {/* 3D WebGL Background Canvas */}
-      <Background3D theme={theme} config={threeDConfig} />
+    <div className="relative min-h-screen bg-studio-bg stark-grid-bg text-studio-fg font-body selection:bg-amber-400 selection:text-black">
+      <Scene3DCanvas theme={theme} config={threeDConfig} />
 
-      {/* Top IDE Header Bar */}
-      <HeaderBar
-        currentFilePath={activeFile.path}
+      <Navbar
         theme={theme}
         onThemeChange={setTheme}
+        threeDConfig={threeDConfig}
+        onToggle3D={() => setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }))}
         soundMuted={soundMuted}
         onToggleSound={() => {
           const next = !soundMuted;
           setSoundMuted(next);
           audioEngine.setMuted(next);
         }}
-        threeDConfig={threeDConfig}
-        onToggle3D={() => setThreeDConfig(prev => ({ ...prev, enabled: !prev.enabled }))}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
+        onOpenTerminal={() => setIsTerminalOpen((prev) => !prev)}
       />
 
-      {/* Main Workspace Row */}
-      <div className="flex-1 flex overflow-hidden relative z-10">
-        {/* Left Activity Icon Bar */}
-        <ActivityBar
-          activeTab={activeSidebarTab}
-          onTabChange={(tab) => {
-            if (activeSidebarTab === tab && isSidebarOpen) {
-              setIsSidebarOpen(false);
-            } else {
-              setActiveSidebarTab(tab);
-              setIsSidebarOpen(true);
-            }
+      <main className="relative z-10">
+        <HeroSection
+          threeDConfig={threeDConfig}
+          onChange3DShape={(shape) => setThreeDConfig((prev) => ({ ...prev, shape }))}
+        />
+
+        <ServicesSection onApplyScopeToConnect={setCollabDraft} />
+
+        <WorkShowcase
+          reviews={reviews}
+          onSelectProject={(project, initialTab = 'overview') => {
+            setModalInitialTab(initialTab);
+            setSelectedProject(project);
           }}
-          onOpenFile={handleOpenFile}
-          onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
+          onCollabWithProject={handleCollabWithProject}
         />
 
-        {/* Collapsible File Explorer Sidebar */}
-        <FileExplorer
-          files={files}
-          activeFileId={activeFileId}
-          onOpenFile={handleOpenFile}
-          isOpen={isSidebarOpen && activeSidebarTab === 'explorer'}
+        <ReviewCollabHub
+          reviews={reviews}
+          onAddReview={handleAddReview}
+          onStartCollab={handleStartCollab}
         />
 
-        {/* Main Editor Center Workspace */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-editor-bg/80 backdrop-blur-sm relative">
-          {/* File Tabs Bar */}
-          <EditorTabs
-            openFiles={openFiles}
-            activeFileId={activeFileId}
-            onSelectTab={setActiveFileId}
-            onCloseTab={handleCloseTab}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-          />
+        <CredentialsSection />
 
-          {/* Main View Area */}
-          <div className="flex-1 overflow-y-auto relative">
-            {viewMode === 'rendered' && renderTabContent(activeFile.id)}
+        <ConnectSection
+          key={collabDraft ? `${collabDraft.mode}-${collabDraft.summaryText}` : 'default-connect'}
+          draft={collabDraft}
+        />
+      </main>
 
-            {viewMode === 'code' && (
-              <CodeViewer code={activeFile.rawCode} filename={activeFile.name} />
-            )}
-
-            {viewMode === 'split' && (
-              <div className="h-full grid lg:grid-cols-2 divide-x divide-editor-border/80 overflow-hidden">
-                <div className="h-full overflow-y-auto">
-                  <CodeViewer code={activeFile.rawCode} filename={activeFile.name} />
-                </div>
-                <div className="h-full overflow-y-auto">
-                  {renderTabContent(activeFile.id)}
-                </div>
-              </div>
-            )}
+      <footer className="relative z-10 border-t border-amber-400/20 bg-black/85 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
+          <div className="uppercase tracking-wider">
+            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> // LADY IRON MAN STUDIO
           </div>
-        </main>
-      </div>
+          <div className="flex items-center gap-5 uppercase tracking-wider">
+            <a href="#work" className="hover:text-amber-300 transition-colors">
+              Armory
+            </a>
+            <a href="#reviews" className="hover:text-amber-300 transition-colors">
+              Review &amp; Collab
+            </a>
+            <a href="#connect" className="hover:text-amber-300 transition-colors">
+              Deploy Build
+            </a>
+          </div>
+        </div>
+      </footer>
 
-      {/* Bottom Collapsible Terminal Shell */}
-      <TerminalPanel
-        logs={terminalLogs}
-        onExecuteCommand={handleExecuteCommand}
-        onClearLogs={() => setTerminalLogs([])}
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-        theme={theme}
-        onThemeChange={setTheme}
-        threeDConfig={threeDConfig}
-        onThreeDConfigChange={(part) => setThreeDConfig(prev => ({ ...prev, ...part }))}
-      />
-
-      {/* IDE Bottom Status Bar */}
-      <StatusBar
-        activeFile={activeFile}
-        soundMuted={soundMuted}
-        onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
-      />
-
-      {/* Modals */}
-      <ProjectModal
+      <ProjectReviewModal
+        key={selectedProject ? `${selectedProject.id}-${modalInitialTab}` : 'closed-modal'}
         project={selectedProject}
+        initialTab={modalInitialTab}
+        reviews={reviews}
         onClose={() => setSelectedProject(null)}
+        onAddReview={handleAddReview}
+        onCollabWithProject={handleCollabWithProject}
       />
 
       <CommandPaletteModal
         isOpen={isCommandPaletteOpen}
+        onToggle={() => setIsCommandPaletteOpen((prev) => !prev)}
         onClose={() => setIsCommandPaletteOpen(false)}
-        files={files}
-        onOpenFile={handleOpenFile}
+        onNavigateSection={handleNavigateSection}
+        onOpenProject={(id) => {
+          const found = PROJECTS.find((p) => p.id === id);
+          if (found) {
+            setModalInitialTab('overview');
+            setSelectedProject(found);
+          }
+        }}
         onExecuteCommand={handleExecuteCommand}
         onThemeChange={setTheme}
+      />
+
+      <DevTerminalDrawer
+        isOpen={isTerminalOpen}
+        onClose={() => setIsTerminalOpen(false)}
+        logs={terminalLogs}
+        onExecuteCommand={handleExecuteCommand}
+        onClearLogs={() => setTerminalLogs([])}
+        threeDConfig={threeDConfig}
+        onThreeDConfigChange={(part) => setThreeDConfig((prev) => ({ ...prev, ...part }))}
       />
     </div>
   );

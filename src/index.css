@@ -1,188 +1,177 @@
 @import "tailwindcss";
 
-/* ----------------------------------------------------
-   THEME DESIGN SYSTEM VARIABLES
----------------------------------------------------- */
 :root {
-  /* VS Code Dark (Default) */
-  --bg-color: #0f172a;
-  --header-bg: #1e293b;
-  --sidebar-bg: #0f172a;
-  --activity-bg: #0b0f19;
-  --tab-bg: #1e293b;
-  --card-bg: #1e293b;
-  --panel-bg: #0f172a;
-  --status-bg: #0284c7;
-  --fg-color: #f8fafc;
-  --muted-color: #94a3b8;
-  --border-color: #334155;
-  --hover-color: #334155;
-  --accent-color: #38bdf8;
+  --bg-color: #030303;
+  --surface-color: #0a0a0a;
+  --surface-elevated: #14120c;
+  --fg-color: #ffffff;
+  --muted-color: #a1a1aa;
+  --border-color: rgba(245, 197, 66, 0.24);
+  --accent-color: #f5c542;
+  --accent-secondary: #d4af37;
+  --accent-emerald: #fde08d;
   --font-heading: 'Outfit', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-code: 'JetBrains Mono', monospace;
 }
 
-/* Cyberpunk Neon Theme */
-[data-theme='cyber-neon'] {
-  --bg-color: #050510;
-  --header-bg: #0c0d21;
-  --sidebar-bg: #08091a;
-  --activity-bg: #04040d;
-  --tab-bg: #0c0d21;
-  --card-bg: #0e112a;
-  --panel-bg: #060714;
-  --status-bg: #ff007f;
+[data-theme='stealth-matte'] {
+  --bg-color: #070707;
+  --surface-color: #111111;
+  --surface-elevated: #191712;
+  --fg-color: #fafafa;
+  --muted-color: #a1a1aa;
+  --border-color: rgba(255, 255, 255, 0.18);
+  --accent-color: #eab308;
+  --accent-secondary: #facc15;
+}
+
+[data-theme='titanium-chrome'] {
+  --bg-color: #050506;
+  --surface-color: #0e0e11;
+  --surface-elevated: #181715;
   --fg-color: #ffffff;
-  --muted-color: #7983a5;
-  --border-color: #1e2548;
-  --hover-color: #1e2548;
-  --accent-color: #00f0ff;
+  --muted-color: #a1a1aa;
+  --border-color: rgba(245, 197, 66, 0.3);
+  --accent-color: #fde08d;
+  --accent-secondary: #d4af37;
 }
 
-/* One Dark Pro Theme */
-[data-theme='one-dark'] {
-  --bg-color: #21252b;
-  --header-bg: #282c34;
-  --sidebar-bg: #21252b;
-  --activity-bg: #1e2227;
-  --tab-bg: #282c34;
-  --card-bg: #282c34;
-  --panel-bg: #21252b;
-  --status-bg: #61afef;
-  --fg-color: #abb2bf;
-  --muted-color: #5c6370;
-  --border-color: #353b45;
-  --hover-color: #2c313a;
-  --accent-color: #61afef;
+html {
+  scroll-behavior: smooth;
 }
 
-/* Dracula Theme */
-[data-theme='dracula'] {
-  --bg-color: #282a36;
-  --header-bg: #21222c;
-  --sidebar-bg: #21222c;
-  --activity-bg: #191a21;
-  --tab-bg: #21222c;
-  --card-bg: #44475a;
-  --panel-bg: #21222c;
-  --status-bg: #bd93f9;
-  --fg-color: #f8f8f2;
-  --muted-color: #6272a4;
-  --border-color: #44475a;
-  --hover-color: #44475a;
-  --accent-color: #ff79c6;
-}
-
-/* Synthwave Theme */
-[data-theme='synthwave'] {
-  --bg-color: #120826;
-  --header-bg: #241445;
-  --sidebar-bg: #180b33;
-  --activity-bg: #0d041e;
-  --tab-bg: #241445;
-  --card-bg: #2d1854;
-  --panel-bg: #180b33;
-  --status-bg: #fe4450;
-  --fg-color: #fceefd;
-  --muted-color: #8b75b6;
-  --border-color: #442878;
-  --hover-color: #442878;
-  --accent-color: #ff71ce;
-}
-
-/* Obsidian Gold Theme */
-[data-theme='obsidian-gold'] {
-  --bg-color: #09090b;
-  --header-bg: #18181b;
-  --sidebar-bg: #09090b;
-  --activity-bg: #000000;
-  --tab-bg: #18181b;
-  --card-bg: #18181b;
-  --panel-bg: #09090b;
-  --status-bg: #d97706;
-  --fg-color: #f4f4f5;
-  --muted-color: #71717a;
-  --border-color: #27272a;
-  --hover-color: #27272a;
-  --accent-color: #f59e0b;
-}
-
-/* ----------------------------------------------------
-   BASE STYLES & TAILWIND HELPERS
----------------------------------------------------- */
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-body);
   background-color: var(--bg-color);
   color: var(--fg-color);
-  overflow: hidden;
-  user-select: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Color Classes Mapping to Theme Variables */
-.bg-editor-bg { background-color: var(--bg-color); }
-.bg-editor-headerBg { background-color: var(--header-bg); }
-.bg-editor-sidebarBg { background-color: var(--sidebar-bg); }
-.bg-editor-activityBg { background-color: var(--activity-bg); }
-.bg-editor-tabBg { background-color: var(--tab-bg); }
-.bg-editor-cardBg { background-color: var(--card-bg); }
-.bg-editor-panelBg { background-color: var(--panel-bg); }
-.bg-editor-statusBg { background-color: var(--status-bg); }
-.bg-editor-hover { background-color: var(--hover-color); }
-.bg-editor-accent { background-color: var(--accent-color); }
+.bg-studio-bg { background-color: var(--bg-color); }
+.bg-studio-surface { background-color: var(--surface-color); }
+.bg-studio-elevated { background-color: var(--surface-elevated); }
+.bg-studio-accent { background-color: var(--accent-color); }
 
-.text-editor-fg { color: var(--fg-color); }
-.text-editor-muted { color: var(--muted-color); }
-.text-editor-accent { color: var(--accent-color); }
+.text-studio-fg { color: var(--fg-color); }
+.text-studio-muted { color: var(--muted-color); }
+.text-studio-accent { color: var(--accent-color); }
+.text-studio-secondary { color: var(--accent-secondary); }
+.text-studio-emerald { color: var(--accent-emerald); }
 
-.border-editor-border { border-color: var(--border-color); }
-.border-editor-accent { border-color: var(--accent-color); }
+.border-studio { border-color: var(--border-color); }
+.border-studio-accent { border-color: var(--accent-color); }
 
 .font-heading { font-family: var(--font-heading); }
 .font-mono { font-family: var(--font-code); }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-color);
+/* Black, White & Gold Stark HUD Panels */
+.glass-panel {
+  background: color-mix(in srgb, var(--surface-color) 86%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* Animations */
+.glass-card-3d {
+  background: linear-gradient(
+    155deg,
+    rgba(245, 197, 66, 0.06) 0%,
+    rgba(10, 10, 10, 0.94) 50%,
+    rgba(0, 0, 0, 0.98) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card-3d:hover {
+  border-color: rgba(245, 197, 66, 0.65);
+  box-shadow: 0 24px 60px -20px rgba(245, 197, 66, 0.24);
+}
+
+/* Gold Stark HUD Corner Brackets */
+.hud-frame {
+  position: relative;
+}
+
+.hud-frame::before,
+.hud-frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--accent-color);
+}
+
+.hud-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.hud-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+/* Metallic Gold & White Headline Gradient */
+.text-gradient-accent {
+  background: linear-gradient(135deg, #ffffff 0%, #fde08d 48%, #d4af37 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle Architectural Gold-White Grid */
+.stark-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(245, 197, 66, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #030303;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 197, 66, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f5c542;
+}
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes scaleUp {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-scale-up {
-  animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Utility to hide scrollbar in tabs */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
 }

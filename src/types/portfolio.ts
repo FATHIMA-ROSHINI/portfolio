@@ -1,58 +1,75 @@
-export type ThemeName = 
-  | 'vscode-dark' 
-  | 'cyber-neon' 
-  | 'one-dark' 
-  | 'dracula' 
-  | 'synthwave' 
-  | 'obsidian-gold';
+export type ThemeName =
+  | 'obsidian-bw'
+  | 'stealth-matte'
+  | 'titanium-chrome';
 
-export type ViewMode = 'rendered' | 'code' | 'split';
-
-export type ActiveSidebarTab = 
-  | 'explorer' 
-  | 'search' 
-  | 'git' 
-  | 'run' 
-  | 'extensions' 
-  | 'settings' 
-  | 'contact';
-
-export interface FileItem {
-  id: string;
-  name: string;
-  extension: 'tsx' | 'ts' | 'json' | 'py' | 'md' | 'sh' | 'exe' | 'css';
-  icon: string;
-  path: string;
-  category: 'core' | 'info' | 'projects' | 'interactive';
-  description: string;
-  rawCode: string;
-}
+export type ProjectCategory =
+  | 'All'
+  | 'Web & 3D'
+  | 'Full Stack'
+  | 'AI / ML'
+  | 'Hardware & IoT';
 
 export interface Project {
   id: string;
   title: string;
+  subtitle: string;
   description: string;
   longDescription: string;
   tags: string[];
-  category: 'Full Stack' | 'Frontend / 3D' | 'AI / Machine Learning' | 'Web Apps';
+  category: Exclude<ProjectCategory, 'All'>;
   featured: boolean;
   demoUrl?: string;
   githubUrl?: string;
   image: string;
-  stars: number;
-  forks: number;
+  impactMetric: string;
+  year: string;
   highlights: string[];
   techStack: string[];
+  collabNote: string;
+}
+
+export interface FreelanceService {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  deliverables: string[];
+  timeline: string;
+  startingAt: string;
+  code: string;
+  icon: 'globe' | 'layers' | 'smartphone' | 'cpu';
+}
+
+export interface WorkReview {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  reviewerName: string;
+  reviewerRole: string;
+  rating: number;
+  focusArea: 'UI/UX & 3D' | 'Architecture' | 'AI Depth' | 'Business Impact' | 'Collaboration';
+  comment: string;
+  collabInterest: boolean;
+  createdAt: string;
+}
+
+export interface CollabDraft {
+  mode: 'freelance' | 'collab' | 'review';
+  serviceIds: string[];
+  timeline: string;
+  budgetTier: string;
+  referenceProject?: string;
+  summaryText: string;
 }
 
 export interface SkillCategory {
   title: string;
-  icon: string;
+  icon: 'Layout' | 'Server' | 'Database';
   skills: {
     name: string;
-    level: number; // 0 - 100
+    level: number;
     experience: string;
-    icon?: string;
     description: string;
   }[];
 }
@@ -63,7 +80,7 @@ export interface ExperienceItem {
   company: string;
   location: string;
   period: string;
-  type: 'Full-time' | 'Contract' | 'Project' | 'Education';
+  type: 'Full-time' | 'Internship' | 'Education';
   description: string;
   achievements: string[];
   tech: string[];
@@ -75,8 +92,6 @@ export interface CertificateItem {
   issuer: string;
   date: string;
   credentialId?: string;
-  credentialUrl?: string;
-  badgeColor: string;
 }
 
 export interface TerminalLog {
@@ -88,10 +103,8 @@ export interface TerminalLog {
 
 export interface ThreeDConfig {
   enabled: boolean;
-  shape: 'icosahedron' | 'torusKnot' | 'crystalGrid' | 'particleConstellation' | 'wireframeGlobe';
+  shape: 'arcReactor' | 'armorLattice' | 'hudGlobe' | 'gyroCore';
   speed: number;
   particleDensity: 'low' | 'medium' | 'high';
-  colorMode: 'theme' | 'rainbow' | 'cyberGreen' | 'goldPulse';
-  cameraAnimation: boolean;
   interactiveMouse: boolean;
 }
