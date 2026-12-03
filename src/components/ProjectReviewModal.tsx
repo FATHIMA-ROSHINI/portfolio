@@ -8,7 +8,8 @@ import {
   Layers,
   Star,
   Handshake,
-  MessageSquarePlus
+  MessageSquarePlus,
+  Loader2
 } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
 
@@ -17,7 +18,7 @@ interface ProjectReviewModalProps {
   initialTab?: 'overview' | 'review';
   reviews: WorkReview[];
   onClose: () => void;
-  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => void;
+  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; review: WorkReview }>;
   onCollabWithProject: (project: Project) => void;
 }
 
@@ -44,7 +45,8 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
   const [focusArea, setFocusArea] = useState<WorkReview['focusArea']>('UI/UX & 3D');
   const [comment, setComment] = useState('');
   const [collabInterest, setCollabInterest] = useState(true);
-  const [justSubmitted, setJustSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const onEsc = (e: KeyboardEvent) => {
@@ -58,11 +60,12 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
 
   const projectReviews = reviews.filter((r) => r.projectId === project.id);
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewerName.trim() || !comment.trim()) return;
-    audioEngine.playSuccess();
-    onAddReview({
+    if (!reviewerName.trim() || !comment.trim() || submitting) return;
+
+    setSubmitting(true);
+    const result = await onAddReview({
       projectId: project.id,
       projectTitle: project.title,
       reviewerName: reviewerName.trim(),
@@ -72,10 +75,17 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
       comment: comment.trim(),
       collabInterest
     });
+    setSubmitting(false);
+
+    audioEngine.playSuccess();
     setReviewerName('');
     setReviewerRole('');
     setComment('');
-    setJustSubmitted(true);
+    setSubmitMessage(
+      result.persistedToDb
+        ? `✓ Review published to public database for ${project.title}!`
+        : `✓ Review logged locally for ${project.title}.`
+    );
   };
 
   return (
@@ -182,9 +192,9 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
           </div>
         ) : (
           <div className="space-y-6">
-            {justSubmitted && (
+            {submitMessage && (
               <div className="p-4 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-mono text-amber-200">
-                ✓ Review logged for {project.title} on the HUD Review Wall.
+                {submitMessage}
               </div>
             )}
 
@@ -265,9 +275,11 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-lg bg-amber-400 text-black font-bold text-xs font-mono uppercase hover:bg-amber-300 transition-colors"
+                disabled={submitting}
+                className="px-5 py-2.5 rounded-lg bg-amber-400 text-black font-bold text-xs font-mono uppercase hover:bg-amber-300 disabled:opacity-60 flex items-center gap-2 transition-colors"
               >
-                Publish Work Review
+                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{submitting ? 'Publishing...' : 'Publish Work Review'}</span>
               </button>
             </form>
 

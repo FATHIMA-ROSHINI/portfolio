@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import type { CollabDraft } from '../types/portfolio';
 import { GithubIcon, LinkedinIcon } from './Icons';
+import { submitProjectInquiry } from '../utils/api';
 import {
   Send,
   Mail,
@@ -9,7 +10,9 @@ import {
   Copy,
   MapPin,
   Shield,
-  ArrowUpRight
+  ArrowUpRight,
+  Loader2,
+  CheckCircle2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioEngine } from '../utils/audio';
@@ -25,7 +28,13 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
     draft?.mode === 'collab' ? 'Technical Collaboration / Co-Build' : 'Freelance Website Build'
   );
   const [message, setMessage] = useState(() => draft?.summaryText ?? '');
-  const [readyBrief, setReadyBrief] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deliveryState, setDeliveryState] = useState<{
+    brief: string;
+    delivered: boolean;
+    savedToDb: boolean;
+    emailSent: boolean;
+  } | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
 
@@ -36,9 +45,21 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
     setTimeout(() => setCopiedEmail(false), 2200);
   };
 
-  const handlePrepareBrief = (e: React.FormEvent) => {
+  const handleSubmitInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    if (!name.trim() || !email.trim() || !message.trim() || submitting) return;
+
+    setSubmitting(true);
+    const result = await submitProjectInquiry({
+      name: name.trim(),
+      email: email.trim(),
+      inquiryType,
+      message: message.trim(),
+      timeline: draft?.timeline,
+      budgetTier: draft?.budgetTier,
+      referenceProject: draft?.referenceProject
+    });
+    setSubmitting(false);
 
     audioEngine.playSuccess();
     confetti({
@@ -58,18 +79,23 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
       message.trim()
     ].join('\n');
 
-    setReadyBrief(formatted);
+    setDeliveryState({
+      brief: formatted,
+      delivered: result.delivered,
+      savedToDb: result.savedToDb,
+      emailSent: result.emailSent
+    });
   };
 
-  const mailtoHref = readyBrief
+  const mailtoHref = deliveryState
     ? `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(
         `[${inquiryType}] Inquiry from ${name}`
-      )}&body=${encodeURIComponent(readyBrief)}`
+      )}&body=${encodeURIComponent(deliveryState.brief)}`
     : `mailto:${PERSONAL_INFO.email}`;
 
   const handleCopyBrief = () => {
-    if (!readyBrief) return;
-    navigator.clipboard.writeText(readyBrief);
+    if (!deliveryState) return;
+    navigator.clipboard.writeText(deliveryState.brief);
     audioEngine.playKeyPress();
     setCopiedBrief(true);
     setTimeout(() => setCopiedBrief(false), 2200);
@@ -85,25 +111,32 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
           Launch Your <span className="text-gradient-accent">Next Website</span>
         </h2>
         <p className="text-zinc-400 text-base leading-relaxed">
-          Lock in your brief below and transmit directly via Email, LinkedIn, or clipboard in one click.
+          Submit your project brief below to send directly to Fathima&apos;s Gmail inbox and project database.
         </p>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 hud-frame glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
-          {readyBrief ? (
+          {deliveryState ? (
             <div className="space-y-5 animate-fade-in">
-              <div className="p-4 rounded-xl bg-amber-400/15 border border-amber-400/45 space-y-1">
-                <div className="text-sm font-heading font-bold text-amber-300 uppercase">
-                  ✓ Brief Armed &amp; Ready for Transmission
+              <div className="p-4 rounded-xl bg-amber-400/15 border border-amber-400/45 space-y-1.5">
+                <div className="text-sm font-heading font-bold text-amber-300 uppercase flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {deliveryState.delivered
+                    ? 'Brief Transmitted Directly to Fathima!'
+                    : 'Brief Armed — Send via Direct Channel Below'}
                 </div>
                 <p className="text-xs font-mono text-zinc-200">
-                  Send directly via email or copy the formatted brief to message on LinkedIn:
+                  {deliveryState.delivered
+                    ? `${deliveryState.emailSent ? 'Email delivered to Gmail. ' : ''}${
+                        deliveryState.savedToDb ? 'Saved to project database.' : ''
+                      }`
+                    : 'Backend SMTP/DB env vars are not active on this host, so use Email App or Copy Brief below to send immediately:'}
                 </p>
               </div>
 
               <pre className="p-4 rounded-xl bg-black border border-white/20 text-xs font-mono text-zinc-200 whitespace-pre-wrap leading-relaxed">
-                {readyBrief}
+                {deliveryState.brief}
               </pre>
 
               <div className="grid sm:grid-cols-3 gap-3">
@@ -111,7 +144,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                   href={mailtoHref}
                   className="py-3 px-4 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase flex items-center justify-center gap-2 hover:bg-amber-300"
                 >
-                  <Mail className="w-4 h-4" /> Send Email
+                  <Mail className="w-4 h-4" /> Email App
                 </a>
 
                 <a
@@ -135,14 +168,19 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
 
               <button
                 type="button"
-                onClick={() => setReadyBrief(null)}
+                onClick={() => {
+                  setDeliveryState(null);
+                  setName('');
+                  setEmail('');
+                  setMessage('');
+                }}
                 className="text-xs font-mono text-zinc-400 hover:text-amber-300 underline"
               >
-                ← Edit brief details
+                ← Send another inquiry
               </button>
             </div>
           ) : (
-            <form onSubmit={handlePrepareBrief} className="space-y-4">
+            <form onSubmit={handleSubmitInquiry} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-mono uppercase text-zinc-400 block">Your Name *</label>
@@ -197,10 +235,20 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 transition-colors shadow-[0_0_24px_rgba(245,197,66,0.25)]"
+                disabled={submitting}
+                className="w-full py-3.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 disabled:opacity-60 transition-colors shadow-[0_0_24px_rgba(245,197,66,0.25)]"
               >
-                <Send className="w-4 h-4" />
-                <span>Prepare &amp; Transmit Brief</span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Transmitting Brief...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send Directly to Fathima</span>
+                  </>
+                )}
               </button>
             </form>
           )}

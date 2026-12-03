@@ -20,6 +20,7 @@ import { ProjectReviewModal } from './components/ProjectReviewModal';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DevTerminalDrawer } from './components/DevTerminalDrawer';
 import { audioEngine } from './utils/audio';
+import { fetchPublicReviews, submitWorkReview } from './utils/api';
 import confetti from 'canvas-confetti';
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
@@ -43,6 +44,7 @@ export function App() {
       return [];
     }
   });
+  const [reviewsBackendLive, setReviewsBackendLive] = useState(false);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'overview' | 'review'>('overview');
@@ -64,6 +66,18 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    let active = true;
+    fetchPublicReviews().then((res) => {
+      if (!active || !res.available) return;
+      setReviewsBackendLive(true);
+      setReviews(res.reviews);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
     } catch {
@@ -71,13 +85,11 @@ export function App() {
     }
   }, [reviews]);
 
-  const handleAddReview = (payload: Omit<WorkReview, 'id' | 'createdAt'>) => {
-    const newReview: WorkReview = {
-      ...payload,
-      id: `rev-${Date.now()}`,
-      createdAt: new Date().toLocaleDateString()
-    };
-    setReviews((prev) => [newReview, ...prev]);
+  const handleAddReview = async (payload: Omit<WorkReview, 'id' | 'createdAt'>) => {
+    const result = await submitWorkReview(payload);
+    setReviews((prev) => [result.review, ...prev]);
+    if (result.persistedToDb) setReviewsBackendLive(true);
+    return result;
   };
 
   const handleCollabWithProject = (project: Project) => {
@@ -145,7 +157,7 @@ export function App() {
         break;
       case 'reviews':
         handleNavigateSection('reviews');
-        outputText = `Navigated to Review & Alliance Hub (${reviews.length} local reviews).`;
+        outputText = `Navigated to Review & Alliance Hub (${reviews.length} reviews).`;
         logType = 'success';
         break;
       case 'contact':
@@ -260,6 +272,7 @@ export function App() {
 
         <ReviewCollabHub
           reviews={reviews}
+          reviewsBackendLive={reviewsBackendLive}
           onAddReview={handleAddReview}
           onStartCollab={handleStartCollab}
         />

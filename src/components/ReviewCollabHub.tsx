@@ -8,13 +8,15 @@ import {
   Code2,
   Shield,
   Send,
-  Mail
+  Mail,
+  Loader2
 } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
 
 interface ReviewCollabHubProps {
   reviews: WorkReview[];
-  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => void;
+  reviewsBackendLive: boolean;
+  onAddReview: (review: Omit<WorkReview, 'id' | 'createdAt'>) => Promise<{ persistedToDb: boolean; review: WorkReview }>;
   onStartCollab: (prefillSummary: string) => void;
 }
 
@@ -28,6 +30,7 @@ const FOCUS_AREAS: WorkReview['focusArea'][] = [
 
 export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
   reviews,
+  reviewsBackendLive,
   onAddReview,
   onStartCollab
 }) => {
@@ -38,14 +41,19 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
   const [focusArea, setFocusArea] = useState<WorkReview['focusArea']>('UI/UX & 3D');
   const [comment, setComment] = useState('');
   const [collabInterest, setCollabInterest] = useState(true);
-  const [submittedNote, setSubmittedNote] = useState<WorkReview | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedResult, setSubmittedResult] = useState<{
+    persistedToDb: boolean;
+    review: WorkReview;
+  } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewerName.trim() || !comment.trim()) return;
+    if (!reviewerName.trim() || !comment.trim() || submitting) return;
     const project = PROJECTS.find((p) => p.id === projectId) || PROJECTS[0];
-    audioEngine.playSuccess();
-    const payload: Omit<WorkReview, 'id' | 'createdAt'> = {
+
+    setSubmitting(true);
+    const result = await onAddReview({
       projectId: project.id,
       projectTitle: project.title,
       reviewerName: reviewerName.trim(),
@@ -54,13 +62,11 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
       focusArea,
       comment: comment.trim(),
       collabInterest
-    };
-    onAddReview(payload);
-    setSubmittedNote({
-      ...payload,
-      id: 'latest',
-      createdAt: new Date().toLocaleDateString()
     });
+    setSubmitting(false);
+
+    audioEngine.playSuccess();
+    setSubmittedResult(result);
     setReviewerName('');
     setReviewerRole('');
     setComment('');
@@ -248,22 +254,35 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 transition-colors"
+            disabled={submitting}
+            className="w-full py-3 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 disabled:opacity-60 transition-colors"
           >
-            <Send className="w-4 h-4" /> Publish Review
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Publishing...
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4" /> Publish Review
+              </>
+            )}
           </button>
 
-          {submittedNote && (
+          {submittedResult && (
             <div className="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/40 space-y-2 text-xs font-mono">
               <div className="text-amber-200 font-semibold">
-                ✓ Logged to HUD Review Wall. Send a copy directly to Fathima:
+                {submittedResult.persistedToDb
+                  ? '✓ Published to public database & notified Fathima!'
+                  : '✓ Saved locally. Send a copy directly to Fathima:'}
               </div>
-              <a
-                href={buildMailtoForReview(submittedNote)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold uppercase"
-              >
-                <Mail className="w-3.5 h-3.5" /> Email Review
-              </a>
+              {!submittedResult.persistedToDb && (
+                <a
+                  href={buildMailtoForReview(submittedResult.review)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold uppercase"
+                >
+                  <Mail className="w-3.5 h-3.5" /> Email Review
+                </a>
+              )}
             </div>
           )}
         </form>
@@ -271,10 +290,10 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-heading font-bold text-white uppercase">
-              Verified Review Log ({reviews.length})
+              Public Review Log ({reviews.length})
             </h3>
             <span className="text-[11px] font-mono text-amber-300/80 uppercase tracking-wider">
-              Local Persistence • Direct Share
+              {reviewsBackendLive ? 'Live Database Synced' : 'Local Session Storage'}
             </span>
           </div>
 
