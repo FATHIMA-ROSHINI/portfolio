@@ -23,7 +23,7 @@ export function escapeHtml(input: string): string {
 export async function sendNotificationEmail(
   payload: EmailPayload
 ): Promise<{ sent: boolean; provider: string }> {
-  const toEmail = process.env.NOTIFY_EMAIL || process.env.GMAIL_USER || 'roshni.m.k.s20@gmail.com';
+  const toEmail = process.env.NOTIFY_EMAIL || process.env.GMAIL_USER || 'rxzrosh@gmail.com';
   const gmailUser = process.env.GMAIL_USER;
   const gmailPass = process.env.GMAIL_APP_PASSWORD;
 
