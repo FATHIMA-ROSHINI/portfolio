@@ -108,6 +108,31 @@ export const FREELANCE_SERVICES: FreelanceService[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: 'kshitiz-uzma-wedding',
+    title: 'Kshitiz & Uzma — Interactive Wedding Website',
+    subtitle: 'Live Client Commission • Editorial Invitation & RSVP Experience',
+    description:
+      'Custom-crafted client wedding invitation website featuring celestial canvas particles, interactive heart Save-the-Date calendar, Google/Apple Calendar sync, ceremony timings, venue map, and RSVP.',
+    longDescription:
+      'A bespoke freelance client website built for Kshitiz & Uzma. Designed with editorial serif & script typography, a celestial stardust HTML5 canvas, an interactive Save-the-Date heart calendar with one-click Google/Apple/Outlook calendar integration, ceremony timings, Google Maps venue pin, lightbox photo moments, romantic audio, and guest RSVP.',
+    tags: ['Client Work', 'HTML5 Canvas', 'Editorial UI', 'Live Demo', 'Vercel'],
+    category: 'Web & 3D',
+    featured: true,
+    demoUrl: 'https://kshitiz-uzma-wedding.vercel.app',
+    image:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+    impactMetric: 'LIVE CLIENT SITE • VERCEL',
+    year: '2026',
+    highlights: [
+      'Deployed live on Vercel for real wedding guests with mobile-first glass navigation',
+      'Interactive Save-the-Date visual calendar with 1-click Google, Apple & Outlook calendar sync',
+      'Ambient celestial canvas particles, photo lightbox gallery, audio player, Google Maps & RSVP'
+    ],
+    techStack: ['HTML5 Canvas', 'JavaScript', 'CSS3', 'Responsive UI', 'Vercel'],
+    collabNote:
+      'Live proof of freelance client web building—ideal if you want a custom event, luxury brand, or editorial landing page.'
+  },
+  {
     id: 'lumiflora-3d',
     title: 'Lumiflora — Interactive 3D Sparkling Rose',
     subtitle: 'Custom GLSL Shaders & Interactive WebGL Sculpture',
