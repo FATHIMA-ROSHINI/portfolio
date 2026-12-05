@@ -194,6 +194,7 @@ export const PROJECTS: Project[] = [
     tags: ['Three.js', 'GLSL Shaders', 'WebGL', 'Interactive 3D', 'JavaScript'],
     category: 'Web & 3D',
     featured: true,
+    demoUrl: 'https://fathima-roshini.github.io/3Dlumifora/',
     githubUrl: 'https://github.com/FATHIMA-ROSHINI/3Dlumifora',
     image:
       'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80',
