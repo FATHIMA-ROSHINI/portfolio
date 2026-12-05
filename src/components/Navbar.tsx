@@ -4,7 +4,6 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 import {
   Sparkles,
   Contrast,
-  Terminal as TerminalIcon,
   Menu,
   X,
   ArrowUpRight
@@ -15,7 +14,6 @@ interface NavbarProps {
   onThemeChange: (t: ThemeName) => void;
   threeDConfig: ThreeDConfig;
   onToggle3D: () => void;
-  onOpenTerminal: () => void;
 }
 
 const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
@@ -36,8 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   theme,
   onThemeChange,
   threeDConfig,
-  onToggle3D,
-  onOpenTerminal
+  onToggle3D
 }) => {
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -136,15 +133,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          <button
-            onClick={onOpenTerminal}
-            className="hidden sm:inline-flex p-2 rounded-lg border border-white/20 text-zinc-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors"
-            title="Open Developer CLI"
-            aria-label="Open Developer Terminal"
-          >
-            <TerminalIcon className="w-4 h-4" />
-          </button>
-
           <a
             href="#connect"
             className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(245,197,66,0.28)]"
@@ -175,20 +163,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               {link.label}
             </a>
           ))}
-          <div className="pt-2 flex items-center gap-2">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenTerminal();
-              }}
-              className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs font-mono text-white flex items-center justify-center gap-1.5"
-            >
-              <TerminalIcon className="w-3.5 h-3.5 text-amber-300" /> CLI
-            </button>
+          <div className="pt-2">
             <a
               href="#connect"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 py-2.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono text-center uppercase"
+              className="block w-full py-2.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono text-center uppercase"
             >
               Start a Project
             </a>

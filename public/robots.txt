@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fathima-roshini.github.io/portfolio/sitemap.xml

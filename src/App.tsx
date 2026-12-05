@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import type {
   ThemeName,
   ThreeDConfig,
@@ -8,7 +8,6 @@ import type {
   TerminalLog
 } from './types/portfolio';
 import { PERSONAL_INFO, PROJECTS } from './data/portfolioData';
-import { Scene3DCanvas } from './components/Scene3DCanvas';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
@@ -19,6 +18,11 @@ import { ConnectSection } from './components/ConnectSection';
 import { ProjectReviewModal } from './components/ProjectReviewModal';
 import { DevTerminalDrawer } from './components/DevTerminalDrawer';
 import { fetchPublicReviews, submitWorkReview } from './utils/api';
+import { Terminal as TerminalIcon } from 'lucide-react';
+
+const Scene3DCanvas = lazy(() =>
+  import('./components/Scene3DCanvas').then((m) => ({ default: m.Scene3DCanvas }))
+);
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
 
@@ -202,14 +206,15 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-studio-bg stark-grid-bg text-studio-fg font-body selection:bg-amber-400 selection:text-black">
-      <Scene3DCanvas theme={theme} config={threeDConfig} />
+      <Suspense fallback={null}>
+        <Scene3DCanvas theme={theme} config={threeDConfig} />
+      </Suspense>
 
       <Navbar
         theme={theme}
         onThemeChange={setTheme}
         threeDConfig={threeDConfig}
         onToggle3D={() => setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }))}
-        onOpenTerminal={() => setIsTerminalOpen((prev) => !prev)}
       />
 
       <main className="relative z-10">
@@ -246,7 +251,7 @@ export function App() {
           <div className="uppercase tracking-wider">
             © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> • Freelance Web, App, AI &amp; Robotics
           </div>
-          <div className="flex items-center gap-5 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-5 uppercase tracking-wider">
             <a href="#work" className="hover:text-amber-300 transition-colors">
               Projects
             </a>
@@ -256,6 +261,15 @@ export function App() {
             <a href="#connect" className="hover:text-amber-300 transition-colors">
               Contact
             </a>
+            <button
+              type="button"
+              onClick={() => setIsTerminalOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/15 hover:border-amber-400/50 hover:text-amber-300 transition-colors"
+              aria-label="Toggle Developer CLI"
+            >
+              <TerminalIcon className="w-3.5 h-3.5 text-amber-300" />
+              <span>Dev CLI</span>
+            </button>
           </div>
         </div>
       </footer>

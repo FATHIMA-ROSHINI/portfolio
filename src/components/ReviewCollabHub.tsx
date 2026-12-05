@@ -289,56 +289,89 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
         </form>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-heading font-bold text-white uppercase">
-              Public Reviews ({reviews.length})
-            </h3>
-            <span className="text-[11px] font-mono text-amber-300/80 uppercase tracking-wider">
-              {reviewsBackendLive ? 'Live Database Synced' : 'Local Session Storage'}
-            </span>
-          </div>
-
           {reviews.length === 0 ? (
-            <div className="hud-frame glass-panel rounded-2xl p-10 text-center space-y-3">
-              <Star className="w-8 h-8 text-amber-300 mx-auto" />
-              <div className="font-heading font-bold text-lg text-white uppercase">
-                No Reviews Logged Yet
+            <div className="hud-frame glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                  VERIFIED DELIVERABLES &amp; FEEDBACK
+                </div>
+                <h3 className="text-xl font-heading font-bold text-white uppercase">
+                  What You Can Evaluate &amp; Collaborate On
+                </h3>
+                <p className="text-sm text-zinc-400 leading-relaxed">
+                  Submitted reviews are emailed directly to Fathima and synced when a review database is connected.
+                </p>
               </div>
-              <p className="text-sm text-zinc-400 max-w-md mx-auto">
-                Be the first to review a project above or share feedback on a live build.
-              </p>
+
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {[
+                  {
+                    title: 'UI/UX & 3D Graphics',
+                    detail: 'Responsive layouts, Three.js scenes, GLSL shaders, and editorial event websites.'
+                  },
+                  {
+                    title: 'Flutter & Full-Stack Apps',
+                    detail: 'Cross-platform mobile/web interfaces paired with FastAPI, WebSockets & SQL.'
+                  },
+                  {
+                    title: 'AI / ML & Multi-Agent Depth',
+                    detail: 'PyTorch models, RAG copilots, LangGraph orchestration & explainable risk pipelines.'
+                  },
+                  {
+                    title: 'Robotics & Hardware Builds',
+                    detail: 'ESP32 firmware, BLE sensor control, HC-SR04 ultrasonics & OpenCV navigation.'
+                  }
+                ].map((area) => (
+                  <div key={area.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
+                    <div className="text-xs font-mono font-bold text-amber-300 uppercase">
+                      {area.title}
+                    </div>
+                    <p className="text-xs text-zinc-400 leading-relaxed">{area.detail}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
-              {reviews.map((rev) => (
-                <div key={rev.id} className="glass-panel rounded-2xl p-5 space-y-3 flex flex-col justify-between">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/35 truncate max-w-[180px]">
-                        {rev.projectTitle}
-                      </span>
-                      <span className="flex items-center gap-1 text-xs font-mono text-amber-300 font-bold">
-                        <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" /> {rev.rating}.0
-                      </span>
+            <>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-heading font-bold text-white uppercase">
+                  Project Reviews ({reviews.length})
+                </h3>
+                <span className="text-[11px] font-mono text-amber-300/80 uppercase tracking-wider">
+                  {reviewsBackendLive ? 'Live Database Synced' : 'Saved Locally'}
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {reviews.map((rev) => (
+                  <div key={rev.id} className="glass-panel rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded text-[10px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/35 truncate max-w-[180px]">
+                          {rev.projectTitle}
+                        </span>
+                        <span className="flex items-center gap-1 text-xs font-mono text-amber-300 font-bold">
+                          <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" /> {rev.rating}.0
+                        </span>
+                      </div>
+
+                      <p className="text-sm text-zinc-200 leading-relaxed">&quot;{rev.comment}&quot;</p>
                     </div>
 
-                    <p className="text-sm text-zinc-200 leading-relaxed">&quot;{rev.comment}&quot;</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-mono">
-                    <div>
-                      <div className="font-semibold text-white">{rev.reviewerName}</div>
-                      <div className="text-[11px] text-zinc-400">{rev.reviewerRole}</div>
+                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-mono">
+                      <div>
+                        <div className="font-semibold text-white">{rev.reviewerName}</div>
+                        <div className="text-[11px] text-zinc-400">{rev.reviewerRole}</div>
+                      </div>
+                      {rev.collabInterest && (
+                        <span className="px-2 py-0.5 rounded bg-amber-400 text-black font-bold text-[10px] uppercase">
+                          Collab Open
+                        </span>
+                      )}
                     </div>
-                    {rev.collabInterest && (
-                      <span className="px-2 py-0.5 rounded bg-amber-400 text-black font-bold text-[10px] uppercase">
-                        Collab Open
-                      </span>
-                    )}
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>

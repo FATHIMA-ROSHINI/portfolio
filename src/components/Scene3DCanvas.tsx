@@ -14,8 +14,7 @@ const THEME_PALETTES: Record<ThemeName, { gold: number; white: number; dim: numb
 };
 
 /**
- * Black, white, and metallic gold Lady Iron Man 3D WebGL stage featuring a Stark
- * Arc Reactor turbine assembly, gold-and-white HUD calibration rings, and depth field.
+ * Interactive 3D WebGL stage with subtle geometric assembly and particle depth field.
  */
 export const Scene3DCanvas: React.FC<Scene3DCanvasProps> = ({ theme, config }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -262,12 +261,15 @@ export const Scene3DCanvas: React.FC<Scene3DCanvasProps> = ({ theme, config }) =
     window.addEventListener('resize', handleResize);
     handleScroll();
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clock = new THREE.Clock();
     let frameId = 0;
 
     const animate = () => {
-      frameId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      if (!prefersReducedMotion) {
+        frameId = requestAnimationFrame(animate);
+      }
+      const t = prefersReducedMotion ? 0 : clock.getElapsedTime();
       const spd = config.speed || 1;
       const scrollP = scrollProgressRef.current;
 

@@ -87,11 +87,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
             <Tilt3DCard
               key={service.id}
               maxTilt={5}
-              className={`hud-frame rounded-2xl p-6 flex flex-col justify-between cursor-pointer ${
+              className={`hud-frame rounded-2xl p-6 flex flex-col justify-between ${
                 isSelected ? 'border-amber-400 ring-1 ring-amber-400/60' : ''
               }`}
             >
-              <div onClick={() => toggleService(service.id)} className="space-y-4">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/35">
                     {getIcon(service.icon)}
@@ -124,6 +124,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
 
               <button
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => toggleService(service.id)}
                 className={`mt-5 w-full py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all ${
                   isSelected

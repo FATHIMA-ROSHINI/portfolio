@@ -7,7 +7,7 @@ interface Tilt3DCardProps {
 }
 
 /**
- * Interactive 3D perspective card that tilts smoothly toward the cursor on desktop.
+ * Interactive 3D perspective card that tilts smoothly toward the cursor on pointer-fine desktops.
  */
 export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   children,
@@ -17,7 +17,13 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)');
 
+  const canTilt = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canTilt()) return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -29,6 +35,7 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   };
 
   const handleMouseLeave = () => {
+    if (!canTilt()) return;
     setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)');
   };
 

@@ -123,6 +123,8 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                     <img
                       src={project.image}
                       alt={project.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
