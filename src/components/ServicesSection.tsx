@@ -6,20 +6,20 @@ import {
   Globe,
   Layers,
   Smartphone,
+  Brain,
   Cpu,
   Check,
   ArrowRight,
   SlidersHorizontal,
-  Shield
+  Briefcase
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface ServicesSectionProps {
   onApplyScopeToConnect: (draft: CollabDraft) => void;
 }
 
 const TIMELINES = ['1–2 Weeks (Sprint)', '2–4 Weeks (Standard)', '1–2 Months (Full Product)'];
-const BUDGET_TIERS = ['Starter / MVP', 'Growth Studio', 'Enterprise / Long-term', 'Equity / Open-Source Collab'];
+const BUDGET_TIERS = ['Starter / MVP', 'Growth Studio', 'Enterprise / Long-term', 'Open-Source / Collab'];
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeToConnect }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>(['landing-3d']);
@@ -28,7 +28,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
   const [mode, setMode] = useState<CollabDraft['mode']>('freelance');
 
   const toggleService = (id: string) => {
-    audioEngine.playKeyPress();
     setSelectedIds((prev) =>
       prev.includes(id)
         ? prev.length > 1
@@ -46,6 +45,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
         return <Layers className="w-5 h-5 text-amber-300" />;
       case 'smartphone':
         return <Smartphone className="w-5 h-5 text-amber-300" />;
+      case 'brain':
+        return <Brain className="w-5 h-5 text-amber-300" />;
       case 'cpu':
       default:
         return <Cpu className="w-5 h-5 text-amber-300" />;
@@ -53,9 +54,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
   };
 
   const handleProceed = () => {
-    audioEngine.playSuccess();
     const chosenTitles = FREELANCE_SERVICES.filter((s) => selectedIds.includes(s.id)).map((s) => s.title);
-    const summaryText = `Mode: ${mode === 'freelance' ? 'Freelance Web Build' : 'Technical Collaboration'}\nSelected Scope: ${chosenTitles.join(', ')}\nTarget Timeline: ${timeline}\nEngagement Tier: ${budgetTier}`;
+    const summaryText = `Mode: ${mode === 'freelance' ? 'Freelance Project' : 'Technical Collaboration'}\nSelected Services: ${chosenTitles.join(', ')}\nTarget Timeline: ${timeline}\nEngagement Tier: ${budgetTier}`;
     onApplyScopeToConnect({
       mode,
       serviceIds: selectedIds,
@@ -70,13 +70,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
     <section id="services" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
       <div className="max-w-3xl space-y-3 mb-12">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <Shield className="w-4 h-4" /> ARMOR SYSTEMS // FREELANCE WEB STUDIO
+          <Briefcase className="w-4 h-4" /> SERVICES // FREELANCE OFFERINGS
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          Websites &amp; Products Built With <span className="text-gradient-accent">Stark Precision</span>
+          From 3D Websites to <span className="text-gradient-accent">AI &amp; Robotics</span>
         </h2>
         <p className="text-zinc-400 text-base leading-relaxed">
-          Select the capabilities you need below—from black-and-gold 3D landing pages to full-stack web apps and AI workflows—and deploy your custom build brief.
+          Select the capabilities you need below—covering websites, cross-platform Flutter apps, AI/ML workflows, and robotics hardware—and send your project brief.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
                     : 'bg-white/5 border border-white/20 text-white hover:border-amber-400/60 hover:text-amber-300'
                 }`}
               >
-                {isSelected ? '✓ Active in Scope' : '+ Add Module'}
+                {isSelected ? '✓ Selected' : '+ Select Service'}
               </button>
             </Tilt3DCard>
           );
@@ -142,15 +142,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-4 flex-1">
             <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-amber-300">
-              <SlidersHorizontal className="w-4 h-4" /> MISSION BRIEF CONFIGURATOR
+              <SlidersHorizontal className="w-4 h-4" /> PROJECT SCOPE BUILDER
             </div>
             <h3 className="text-xl sm:text-2xl font-heading font-bold text-white uppercase">
-              Assemble Your Build or Collaboration Scope
+              Customize Your Build or Collaboration Scope
             </h3>
 
             <div className="grid sm:grid-cols-3 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Protocol</label>
+                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Engagement</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -193,7 +193,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Tier</label>
+                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Scope Tier</label>
                 <select
                   value={budgetTier}
                   onChange={(e) => setBudgetTier(e.target.value)}
@@ -211,7 +211,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
 
           <div className="lg:w-72 shrink-0 p-5 rounded-xl bg-black border border-amber-400/35 space-y-3">
             <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
-              Armed Modules ({selectedIds.length})
+              Selected Services ({selectedIds.length})
             </div>
             <div className="text-sm font-semibold text-white">
               {FREELANCE_SERVICES.filter((s) => selectedIds.includes(s.id))
@@ -223,7 +223,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
               onClick={handleProceed}
               className="w-full py-3 px-4 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 transition-all"
             >
-              <span>Lock Brief &amp; Connect</span>
+              <span>Continue to Contact</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

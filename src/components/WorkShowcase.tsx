@@ -12,7 +12,6 @@ import {
   Handshake,
   MessageSquarePlus
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface WorkShowcaseProps {
   reviews: WorkReview[];
@@ -53,13 +52,13 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-            <FolderGit2 className="w-4 h-4" /> ARMORY // DEPLOYED BUILDS
+            <FolderGit2 className="w-4 h-4" /> SELECTED WORK // LIVE &amp; GITHUB PROJECTS
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-            Inspect, <span className="text-gradient-accent">Review</span> &amp; Collaborate
+            Projects, <span className="text-gradient-accent">Live Demos</span> &amp; Reviews
           </h2>
           <p className="text-zinc-400 text-base leading-relaxed">
-            Every card links to real repositories or live deployments. Test the work, submit an engineering review, or commission a similar build.
+            Every card links to a real repository or live deployment. Inspect the code, leave a review, or request a similar build.
           </p>
         </div>
 
@@ -85,10 +84,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
           return (
             <button
               key={cat}
-              onClick={() => {
-                audioEngine.playKeyPress();
-                setSelectedCategory(cat);
-              }}
+              onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 ${
                 active
                   ? 'bg-amber-400 text-black font-bold shadow-[0_0_18px_rgba(245,197,66,0.28)]'
@@ -137,7 +133,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                       </span>
                       {project.featured && (
                         <span className="px-2.5 py-1 rounded-md text-[10px] font-mono uppercase font-bold bg-amber-400 text-black">
-                          PRIORITY BUILD
+                          FEATURED
                         </span>
                       )}
                     </div>
@@ -159,7 +155,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                   <div className="p-6 space-y-3">
                     <div>
                       <div className="text-[10px] font-mono text-amber-300/80 uppercase tracking-widest">
-                        BUILD // {project.year}
+                        {project.year}
                       </div>
                       <h3 className="text-lg font-heading font-bold text-white mt-0.5 uppercase tracking-tight">
                         {project.title}
@@ -187,13 +183,10 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                 <div className="px-6 pb-6 pt-3 border-t border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <button
-                      onClick={() => {
-                        audioEngine.playTabSwitch();
-                        onSelectProject(project, 'overview');
-                      }}
+                      onClick={() => onSelectProject(project, 'overview')}
                       className="text-xs font-mono font-bold text-amber-300 hover:underline flex items-center gap-1.5 uppercase"
                     >
-                      <Layers className="w-3.5 h-3.5" /> Dossier
+                      <Layers className="w-3.5 h-3.5" /> View Details
                     </button>
 
                     <div className="flex items-center gap-2">
@@ -225,10 +218,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
 
                   <div className="grid grid-cols-2 gap-2">
                     <button
-                      onClick={() => {
-                        audioEngine.playKeyPress();
-                        onSelectProject(project, 'review');
-                      }}
+                      onClick={() => onSelectProject(project, 'review')}
                       className="py-2 px-3 rounded-lg border border-white/20 bg-white/5 hover:border-amber-400/60 hover:text-amber-300 text-[11px] font-mono text-white flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <MessageSquarePlus className="w-3.5 h-3.5 text-amber-300" />
@@ -236,14 +226,11 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                     </button>
 
                     <button
-                      onClick={() => {
-                        audioEngine.playTabSwitch();
-                        onCollabWithProject(project);
-                      }}
+                      onClick={() => onCollabWithProject(project)}
                       className="py-2 px-3 rounded-lg bg-white text-black hover:bg-amber-400 text-[11px] font-mono font-bold flex items-center justify-center gap-1.5 transition-all"
                     >
                       <Handshake className="w-3.5 h-3.5" />
-                      <span>Collab</span>
+                      <span>Collaborate</span>
                     </button>
                   </div>
                 </div>

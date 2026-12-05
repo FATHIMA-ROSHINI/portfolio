@@ -10,7 +10,6 @@ import {
   Server,
   Database
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 type CredentialTab = 'experience' | 'skills' | 'certs';
 
@@ -33,10 +32,10 @@ export const CredentialsSection: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-            <Award className="w-4 h-4" /> DOSSIER // PROOF OF WORK
+            <Award className="w-4 h-4" /> BACKGROUND // EXPERIENCE &amp; SKILLS
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-            Engineering <span className="text-gradient-accent">Credentials</span>
+            Experience, <span className="text-gradient-accent">Skills</span> &amp; Certifications
           </h2>
           <p className="text-zinc-400 text-base leading-relaxed">
             {PERSONAL_INFO.bio}
@@ -46,7 +45,7 @@ export const CredentialsSection: React.FC = () => {
         <div className="inline-flex flex-wrap gap-2 p-1.5 rounded-xl glass-panel">
           {[
             { id: 'experience', label: 'Experience', icon: Briefcase },
-            { id: 'skills', label: 'Arsenal', icon: Code2 },
+            { id: 'skills', label: 'Skills', icon: Code2 },
             { id: 'certs', label: 'Certifications', icon: Award }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -54,10 +53,7 @@ export const CredentialsSection: React.FC = () => {
             return (
               <button
                 key={tab.id}
-                onClick={() => {
-                  audioEngine.playTabSwitch();
-                  setActiveTab(tab.id as CredentialTab);
-                }}
+                onClick={() => setActiveTab(tab.id as CredentialTab)}
                 className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 transition-all ${
                   active ? 'bg-amber-400 text-black' : 'text-zinc-300 hover:text-amber-300'
                 }`}
@@ -71,7 +67,7 @@ export const CredentialsSection: React.FC = () => {
       </div>
 
       {activeTab === 'experience' && (
-        <div className="grid md:grid-cols-3 gap-6 animate-fade-in">
+        <div className="grid md:grid-cols-2 gap-6 animate-fade-in">
           {EXPERIENCES.map((exp) => (
             <div key={exp.id} className="hud-frame glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
               <div className="space-y-3">
@@ -131,16 +127,12 @@ export const CredentialsSection: React.FC = () => {
 
               <div className="space-y-4">
                 {category.skills.map((skill) => (
-                  <div key={skill.name} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-mono">
+                  <div key={skill.name} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
                       <span className="font-semibold text-white">{skill.name}</span>
-                      <span className="text-amber-300">{skill.level}%</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-white via-amber-200 to-amber-400"
-                        style={{ width: `${skill.level}%` }}
-                      />
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
+                        {skill.experience}
+                      </span>
                     </div>
                     <p className="text-xs text-zinc-400 leading-relaxed">{skill.description}</p>
                   </div>

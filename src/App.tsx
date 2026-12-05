@@ -17,17 +17,13 @@ import { ReviewCollabHub } from './components/ReviewCollabHub';
 import { CredentialsSection } from './components/CredentialsSection';
 import { ConnectSection } from './components/ConnectSection';
 import { ProjectReviewModal } from './components/ProjectReviewModal';
-import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DevTerminalDrawer } from './components/DevTerminalDrawer';
-import { audioEngine } from './utils/audio';
 import { fetchPublicReviews, submitWorkReview } from './utils/api';
-import confetti from 'canvas-confetti';
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeName>('obsidian-bw');
-  const [soundMuted, setSoundMuted] = useState(false);
   const [threeDConfig, setThreeDConfig] = useState<ThreeDConfig>({
     enabled: true,
     shape: 'arcReactor',
@@ -49,14 +45,13 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'overview' | 'review'>('overview');
   const [collabDraft, setCollabDraft] = useState<CollabDraft | null>(null);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
 
   const [terminalLogs, setTerminalLogs] = useState<TerminalLog[]>([
     {
       id: 'init-1',
       type: 'system',
-      content: 'MARK-FR // HUD ONLINE. Type "help" for commands.',
+      content: 'Portfolio CLI ready. Type "help" for commands.',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
@@ -99,7 +94,7 @@ export function App() {
       timeline: '2–4 Weeks (Standard)',
       budgetTier: 'Growth Studio',
       referenceProject: project.title,
-      summaryText: `I reviewed your "${project.title}" build and would love to collaborate / commission something similar (${project.techStack.slice(0, 4).join(', ')}).`
+      summaryText: `I reviewed your "${project.title}" project and would love to collaborate or build something similar (${project.techStack.slice(0, 4).join(', ')}).`
     });
     document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -135,20 +130,18 @@ export function App() {
 
     switch (mainCmd) {
       case 'help':
-        outputText = `HUD Commands:
-• services       : Jump to Armor Systems & Scope Builder
-• projects       : List deployed builds
-• reviews        : Jump to Work Review & Alliance hub
-• contact        : Print direct channels
+        outputText = `Commands:
+• services       : Jump to Services & Scope Builder
+• projects       : List featured & GitHub projects
+• reviews        : Jump to Reviews & Collaboration
+• contact        : Print direct contact channels
 • theme <name>   : obsidian-bw | stealth-matte | titanium-chrome
-• 3d toggle      : Toggle 3D Arc Reactor stage
-• 3d shape <id>  : arcReactor | armorLattice | hudGlobe | gyroCore
-• sudo hire      : Engage commission protocol
+• 3d toggle      : Toggle 3D background stage
 • clear          : Clear output`;
         break;
       case 'services':
         handleNavigateSection('services');
-        outputText = 'Navigated to Armor Systems & Scope Builder.';
+        outputText = 'Navigated to Services & Scope Builder.';
         logType = 'success';
         break;
       case 'projects':
@@ -157,7 +150,7 @@ export function App() {
         break;
       case 'reviews':
         handleNavigateSection('reviews');
-        outputText = `Navigated to Review & Alliance Hub (${reviews.length} reviews).`;
+        outputText = `Navigated to Reviews & Collaboration (${reviews.length} reviews).`;
         logType = 'success';
         break;
       case 'contact':
@@ -167,47 +160,20 @@ export function App() {
       case 'theme':
         if (['obsidian-bw', 'stealth-matte', 'titanium-chrome'].includes(arg)) {
           setTheme(arg as ThemeName);
-          outputText = `Armor finish switched to "${arg}".`;
+          outputText = `Theme switched to "${arg}".`;
           logType = 'success';
         } else {
-          outputText = 'Finishes: obsidian-bw, stealth-matte, titanium-chrome';
+          outputText = 'Themes: obsidian-bw, stealth-matte, titanium-chrome';
           logType = 'error';
         }
         break;
       case '3d':
         if (arg === 'toggle') {
           setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }));
-          outputText = 'Toggled 3D Arc Reactor stage.';
-          logType = 'success';
-        } else if (arg.startsWith('shape ')) {
-          const shapeArg = parts.slice(2).join('');
-          if (['arcReactor', 'armorLattice', 'hudGlobe', 'gyroCore'].includes(shapeArg)) {
-            setThreeDConfig((prev) => ({ ...prev, shape: shapeArg as ThreeDConfig['shape'] }));
-            outputText = `3D core switched to ${shapeArg}.`;
-            logType = 'success';
-          } else {
-            outputText = 'Shapes: arcReactor, armorLattice, hudGlobe, gyroCore';
-            logType = 'error';
-          }
-        } else {
-          outputText = 'Usage: 3d toggle | 3d shape <arcReactor|armorLattice|hudGlobe|gyroCore>';
-        }
-        break;
-      case 'sudo':
-        if (arg === 'hire') {
-          audioEngine.playSuccess();
-          confetti({
-            particleCount: 110,
-            spread: 85,
-            colors: ['#f5c542', '#ffffff', '#d4af37'],
-            origin: { y: 0.6 }
-          });
-          handleNavigateSection('connect');
-          outputText = `MARK-FR COMMISSION PROTOCOL ENGAGED! Ready at #connect or ${PERSONAL_INFO.email}.`;
+          outputText = 'Toggled 3D background stage.';
           logType = 'success';
         } else {
-          outputText = `Unknown sudo target "${arg}". Try "sudo hire".`;
-          logType = 'error';
+          outputText = 'Usage: 3d toggle';
         }
         break;
       default:
@@ -243,21 +209,11 @@ export function App() {
         onThemeChange={setTheme}
         threeDConfig={threeDConfig}
         onToggle3D={() => setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }))}
-        soundMuted={soundMuted}
-        onToggleSound={() => {
-          const next = !soundMuted;
-          setSoundMuted(next);
-          audioEngine.setMuted(next);
-        }}
-        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenTerminal={() => setIsTerminalOpen((prev) => !prev)}
       />
 
       <main className="relative z-10">
-        <HeroSection
-          threeDConfig={threeDConfig}
-          onChange3DShape={(shape) => setThreeDConfig((prev) => ({ ...prev, shape }))}
-        />
+        <HeroSection />
 
         <ServicesSection onApplyScopeToConnect={setCollabDraft} />
 
@@ -288,17 +244,17 @@ export function App() {
       <footer className="relative z-10 border-t border-amber-400/20 bg-black/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
           <div className="uppercase tracking-wider">
-            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> // WEB &amp; AI STUDIO
+            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> • Freelance Web, App, AI &amp; Robotics
           </div>
           <div className="flex items-center gap-5 uppercase tracking-wider">
             <a href="#work" className="hover:text-amber-300 transition-colors">
-              Armory
+              Projects
             </a>
             <a href="#reviews" className="hover:text-amber-300 transition-colors">
-              Review &amp; Collab
+              Reviews
             </a>
             <a href="#connect" className="hover:text-amber-300 transition-colors">
-              Deploy Build
+              Contact
             </a>
           </div>
         </div>
@@ -312,22 +268,6 @@ export function App() {
         onClose={() => setSelectedProject(null)}
         onAddReview={handleAddReview}
         onCollabWithProject={handleCollabWithProject}
-      />
-
-      <CommandPaletteModal
-        isOpen={isCommandPaletteOpen}
-        onToggle={() => setIsCommandPaletteOpen((prev) => !prev)}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigateSection={handleNavigateSection}
-        onOpenProject={(id) => {
-          const found = PROJECTS.find((p) => p.id === id);
-          if (found) {
-            setModalInitialTab('overview');
-            setSelectedProject(found);
-          }
-        }}
-        onExecuteCommand={handleExecuteCommand}
-        onThemeChange={setTheme}
       />
 
       <DevTerminalDrawer

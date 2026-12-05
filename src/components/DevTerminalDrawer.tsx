@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { TerminalLog, ThreeDConfig } from '../types/portfolio';
 import { Terminal as TerminalIcon, X, Trash2, Check, Sliders } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface DevTerminalDrawerProps {
   isOpen: boolean;
@@ -41,7 +40,6 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
     e.preventDefault();
     const trimmed = inputVal.trim();
     if (!trimmed) return;
-    audioEngine.playKeyPress();
     setHistory((prev) => [...prev, trimmed]);
     setHistoryIdx(-1);
     onExecuteCommand(trimmed);
@@ -80,7 +78,7 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
                 : 'text-zinc-400 hover:text-amber-300'
             }`}
           >
-            <TerminalIcon className="w-3.5 h-3.5" /> STARK CLI
+            <TerminalIcon className="w-3.5 h-3.5" /> DEV CLI
           </button>
           <button
             onClick={() => setActiveTab('3dfx')}
@@ -90,7 +88,7 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
                 : 'text-zinc-400 hover:text-amber-300'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" /> ARC 3D FX
+            <Sliders className="w-3.5 h-3.5" /> 3D STAGE
           </button>
         </div>
 
@@ -124,7 +122,7 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
             <div key={log.id} className="whitespace-pre-wrap leading-relaxed">
               {log.type === 'input' && (
                 <div className="text-amber-300 font-bold">
-                  mark-fr@hud:~$ <span className="font-normal text-white">{log.content}</span>
+                  fathima@dev:~$ <span className="font-normal text-white">{log.content}</span>
                 </div>
               )}
               {log.type === 'output' && (
@@ -146,14 +144,14 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
           ))}
 
           <form onSubmit={handleSubmit} className="flex items-center gap-2 pt-1">
-            <span className="text-amber-300 font-bold">mark-fr@hud:~$</span>
+            <span className="text-amber-300 font-bold">fathima@dev:~$</span>
             <input
               ref={inputRef}
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Type 'help' or 'sudo hire'..."
+              placeholder="Type 'help' for commands..."
               className="flex-1 bg-transparent outline-none text-xs text-white placeholder:text-zinc-500"
             />
           </form>
@@ -161,7 +159,7 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
       ) : (
         <div className="h-64 p-5 font-mono text-xs space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-white uppercase">3D Arc Reactor Stage</span>
+            <span className="text-white uppercase">3D Background Stage</span>
             <button
               onClick={() => onThreeDConfigChange({ enabled: !threeDConfig.enabled })}
               className={`px-3 py-1 rounded-md font-bold uppercase ${
@@ -170,13 +168,13 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
                   : 'border border-white/25 text-zinc-400'
               }`}
             >
-              {threeDConfig.enabled ? 'ONLINE' : 'OFFLINE'}
+              {threeDConfig.enabled ? 'ENABLED' : 'PAUSED'}
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-zinc-400 block mb-1 uppercase">3D Core Geometry</label>
+              <label className="text-zinc-400 block mb-1 uppercase">Geometry</label>
               <select
                 value={threeDConfig.shape}
                 onChange={(e) =>
@@ -184,9 +182,9 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
                 }
                 className="w-full p-2 rounded-lg bg-black border border-white/25 text-white"
               >
-                <option value="arcReactor">Arc Reactor</option>
-                <option value="armorLattice">Mark-VII Lattice</option>
-                <option value="hudGlobe">HUD Globe</option>
+                <option value="arcReactor">Reactor Core</option>
+                <option value="armorLattice">Geometric Lattice</option>
+                <option value="hudGlobe">Wireframe Globe</option>
                 <option value="gyroCore">Gyro Core</option>
               </select>
             </div>
@@ -211,7 +209,7 @@ export const DevTerminalDrawer: React.FC<DevTerminalDrawerProps> = ({
 
           <div>
             <label className="text-zinc-400 block mb-1 uppercase">
-              Turbine Speed ({threeDConfig.speed.toFixed(1)}x)
+              Rotation Speed ({threeDConfig.speed.toFixed(1)}x)
             </label>
             <input
               type="range"

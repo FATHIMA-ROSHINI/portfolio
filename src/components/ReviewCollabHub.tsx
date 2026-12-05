@@ -6,12 +6,11 @@ import {
   Handshake,
   MessageSquareHeart,
   Code2,
-  Shield,
+  Briefcase,
   Send,
   Mail,
   Loader2
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface ReviewCollabHubProps {
   reviews: WorkReview[];
@@ -66,7 +65,6 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
     });
     setSubmitting(false);
 
-    audioEngine.playSuccess();
     setSubmittedResult(result);
     setReviewerName('');
     setReviewerRole('');
@@ -85,32 +83,32 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
     <section id="reviews" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
       <div className="max-w-3xl space-y-3 mb-12">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <MessageSquareHeart className="w-4 h-4" /> PEER AUDIT &amp; ALLIANCE PROTOCOL
+          <MessageSquareHeart className="w-4 h-4" /> REVIEWS &amp; COLLABORATION
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          Review My Work &amp; <span className="text-gradient-accent">Join Forces</span>
+          Review My Work &amp; <span className="text-gradient-accent">Collaborate</span>
         </h2>
         <p className="text-zinc-400 text-base leading-relaxed">
-          Clients, founders, and engineers can rate any build, leave technical feedback, or initiate a collaboration directly from verified work.
+          Clients, founders, and engineers can rate any project, leave technical feedback, or start a collaboration directly from live work.
         </p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-5 mb-12">
         <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
           <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
-            <Shield className="w-5 h-5" />
+            <Briefcase className="w-5 h-5" />
           </div>
-          <h3 className="font-heading font-bold text-lg text-white uppercase">Hire Web Architect</h3>
+          <h3 className="font-heading font-bold text-lg text-white uppercase">Hire for a Project</h3>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Commission a black-and-gold 3D landing page, SaaS MVP, or company website built from scratch to deployment.
+            Commission a custom website, 3D landing page, Flutter mobile app, or SaaS MVP built from design to deployment.
           </p>
           <button
             onClick={() =>
-              onStartCollab('Protocol: Hire Fathima as Freelance Web Architect for a custom website/app.')
+              onStartCollab('Inquiry: Hire Fathima for a freelance website, app, or AI project.')
             }
             className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
           >
-            Request Build Quote →
+            Request a Quote →
           </button>
         </div>
 
@@ -120,15 +118,15 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           </div>
           <h3 className="font-heading font-bold text-lg text-white uppercase">Tech &amp; AI Co-Build</h3>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Need a frontend/3D, Flutter, or AI/ML partner for a startup MVP, hackathon, or product sprint? Let&apos;s collaborate.
+            Looking for a web, Flutter, AI/ML, or robotics hardware partner for a startup product or prototype? Let&apos;s build together.
           </p>
           <button
             onClick={() =>
-              onStartCollab('Protocol: Technical Co-Build / Startup / AI + Web Collaboration.')
+              onStartCollab('Inquiry: Technical Co-Build / AI, Web, or Robotics Collaboration.')
             }
             className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
           >
-            Propose Co-Build →
+            Propose Collaboration →
           </button>
         </div>
 
@@ -136,15 +134,15 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
             <Code2 className="w-5 h-5" />
           </div>
-          <h3 className="font-heading font-bold text-lg text-white uppercase">Open Work Audit</h3>
+          <h3 className="font-heading font-bold text-lg text-white uppercase">Project Review</h3>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Evaluate my live projects on UI/UX, 3D WebGL, AI depth, or architecture below and connect based on proven output.
+            Rate my shipped projects on UI/UX, architecture, AI depth, or real-world impact using the form below.
           </p>
           <a
             href="#review-form"
             className="inline-block text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
           >
-            Submit Work Audit ↓
+            Write a Review ↓
           </a>
         </div>
       </div>
@@ -160,7 +158,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           </h3>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Target Build</label>
+            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Project</label>
             <select
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
@@ -182,7 +180,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
                 required
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
-                placeholder="e.g. Arjun Nair"
+                placeholder="Your name"
                 className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
               />
             </div>
@@ -232,13 +230,13 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Review &amp; Collab Note *</label>
+            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Review &amp; Feedback *</label>
             <textarea
               required
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Share feedback on design, 3D execution, or how you'd like to collaborate..."
+              placeholder="Share feedback on design, architecture, or how you'd like to collaborate..."
               className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
             />
           </div>
@@ -250,7 +248,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
               onChange={(e) => setCollabInterest(e.target.checked)}
               className="accent-amber-400"
             />
-            <span>Interested in collaborating / hiring based on this work</span>
+            <span>Interested in collaborating or hiring based on this work</span>
           </label>
 
           <button
@@ -293,7 +291,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-heading font-bold text-white uppercase">
-              Public Review Log ({reviews.length})
+              Public Reviews ({reviews.length})
             </h3>
             <span className="text-[11px] font-mono text-amber-300/80 uppercase tracking-wider">
               {reviewsBackendLive ? 'Live Database Synced' : 'Local Session Storage'}
@@ -304,10 +302,10 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
             <div className="hud-frame glass-panel rounded-2xl p-10 text-center space-y-3">
               <Star className="w-8 h-8 text-amber-300 mx-auto" />
               <div className="font-heading font-bold text-lg text-white uppercase">
-                Awaiting First Field Review
+                No Reviews Logged Yet
               </div>
               <p className="text-sm text-zinc-400 max-w-md mx-auto">
-                Zero fabricated testimonials—inspect any project in the Armory above and log an authentic review or collaboration inquiry.
+                Be the first to review a project above or share feedback on a live build.
               </p>
             </div>
           ) : (

@@ -38,7 +38,7 @@ export interface FreelanceService {
   timeline: string;
   startingAt: string;
   code: string;
-  icon: 'globe' | 'layers' | 'smartphone' | 'cpu';
+  icon: 'globe' | 'layers' | 'smartphone' | 'brain' | 'cpu';
 }
 
 export interface WorkReview {

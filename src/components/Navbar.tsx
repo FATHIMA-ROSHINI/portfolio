@@ -5,38 +5,31 @@ import {
   Sparkles,
   Contrast,
   Terminal as TerminalIcon,
-  Command,
   Menu,
   X,
-  Volume2,
-  VolumeX,
   ArrowUpRight
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface NavbarProps {
   theme: ThemeName;
   onThemeChange: (t: ThemeName) => void;
   threeDConfig: ThreeDConfig;
   onToggle3D: () => void;
-  soundMuted: boolean;
-  onToggleSound: () => void;
-  onOpenCommandPalette: () => void;
   onOpenTerminal: () => void;
 }
 
 const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
   { id: 'obsidian-bw', label: 'Obsidian Gold', swatch: '#f5c542' },
-  { id: 'stealth-matte', label: 'Stealth Gold', swatch: '#eab308' },
+  { id: 'stealth-matte', label: 'Matte Gold', swatch: '#eab308' },
   { id: 'titanium-chrome', label: 'Champagne Gold', swatch: '#fde08d' }
 ];
 
 const NAV_LINKS = [
-  { label: 'SYSTEMS', href: '#services' },
-  { label: 'ARMORY', href: '#work' },
-  { label: 'REVIEWS & COLLAB', href: '#reviews' },
-  { label: 'DOSSIER', href: '#about' },
-  { label: 'CONNECT', href: '#connect' }
+  { label: 'SERVICES', href: '#services' },
+  { label: 'PROJECTS', href: '#work' },
+  { label: 'REVIEWS', href: '#reviews' },
+  { label: 'ABOUT', href: '#about' },
+  { label: 'CONTACT', href: '#connect' }
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -44,9 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onThemeChange,
   threeDConfig,
   onToggle3D,
-  soundMuted,
-  onToggleSound,
-  onOpenCommandPalette,
   onOpenTerminal
 }) => {
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
@@ -76,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-widest text-amber-300 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
-              <span>MARK-FR // WEB &amp; AI STUDIO</span>
+              <span>FREELANCE WEB, AI &amp; ROBOTICS</span>
             </div>
           </div>
         </a>
@@ -95,25 +85,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            onClick={onOpenCommandPalette}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/20 text-[11px] font-mono text-zinc-300 hover:text-amber-300 hover:border-amber-400/60 transition-colors"
-            title="Open HUD Command Palette (Ctrl+K)"
-          >
-            <Command className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden md:inline">CTRL+K</span>
-          </button>
-
-          <button
-            onClick={() => {
-              audioEngine.playKeyPress();
-              onToggle3D();
-            }}
+            onClick={onToggle3D}
             className={`p-2 rounded-lg border transition-colors ${
               threeDConfig.enabled
                 ? 'border-amber-400 bg-amber-400 text-black'
                 : 'border-white/20 text-zinc-400 hover:text-white'
             }`}
-            title={threeDConfig.enabled ? '3D Arc Reactor Active' : 'Enable 3D Arc Reactor'}
+            title={threeDConfig.enabled ? 'Disable 3D Background' : 'Enable 3D Background'}
             aria-label="Toggle 3D Background"
           >
             <Sparkles className="w-4 h-4" />
@@ -121,12 +99,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="relative" ref={themeMenuRef}>
             <button
-              onClick={() => {
-                audioEngine.playKeyPress();
-                setThemeMenuOpen((prev) => !prev);
-              }}
+              onClick={() => setThemeMenuOpen((prev) => !prev)}
               className="p-2 rounded-lg border border-white/20 text-amber-300 hover:border-amber-400/60 transition-colors"
-              title="Gold & Black Finish"
+              title="Color Theme"
               aria-label="Switch Theme"
             >
               <Contrast className="w-4 h-4" />
@@ -135,13 +110,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {themeMenuOpen && (
               <div className="absolute right-0 mt-2 w-48 rounded-xl glass-panel shadow-2xl p-1.5 z-50 animate-fade-in">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300 px-2.5 py-1.5 border-b border-white/15">
-                  Armor Finish
+                  Theme
                 </div>
                 {THEMES.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => {
-                      audioEngine.playTabSwitch();
                       onThemeChange(item.id);
                       setThemeMenuOpen(false);
                     }}
@@ -163,25 +137,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <button
-            onClick={() => {
-              audioEngine.playKeyPress();
-              onToggleSound();
-            }}
-            className="hidden sm:inline-flex p-2 rounded-lg border border-white/20 text-zinc-300 hover:text-amber-300 transition-colors"
-            title={soundMuted ? 'Unmute HUD Audio' : 'Mute HUD Audio'}
-            aria-label="Toggle Sound"
-          >
-            {soundMuted ? (
-              <VolumeX className="w-4 h-4 text-zinc-500" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-amber-300" />
-            )}
-          </button>
-
-          <button
             onClick={onOpenTerminal}
             className="hidden sm:inline-flex p-2 rounded-lg border border-white/20 text-zinc-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors"
-            title="Open Stark HUD CLI"
+            title="Open Developer CLI"
             aria-label="Open Developer Terminal"
           >
             <TerminalIcon className="w-4 h-4" />
@@ -191,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             href="#connect"
             className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(245,197,66,0.28)]"
           >
-            <span>Deploy Build</span>
+            <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
 
@@ -225,14 +183,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs font-mono text-white flex items-center justify-center gap-1.5"
             >
-              <TerminalIcon className="w-3.5 h-3.5 text-amber-300" /> HUD CLI
+              <TerminalIcon className="w-3.5 h-3.5 text-amber-300" /> CLI
             </button>
             <a
               href="#connect"
               onClick={() => setMobileMenuOpen(false)}
               className="flex-1 py-2.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono text-center uppercase"
             >
-              Deploy Build
+              Start a Project
             </a>
           </div>
         </div>

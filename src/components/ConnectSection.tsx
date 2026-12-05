@@ -9,13 +9,11 @@ import {
   Check,
   Copy,
   MapPin,
-  Shield,
+  MessageSquare,
   ArrowUpRight,
   Loader2,
   CheckCircle2
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
-import { audioEngine } from '../utils/audio';
 
 interface ConnectSectionProps {
   draft: CollabDraft | null;
@@ -40,7 +38,6 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
-    audioEngine.playKeyPress();
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2200);
   };
@@ -60,14 +57,6 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
       referenceProject: draft?.referenceProject
     });
     setSubmitting(false);
-
-    audioEngine.playSuccess();
-    confetti({
-      particleCount: 85,
-      spread: 75,
-      colors: ['#f5c542', '#ffffff', '#d4af37'],
-      origin: { y: 0.7 }
-    });
 
     const formatted = [
       `Hi Fathima,`,
@@ -96,7 +85,6 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
   const handleCopyBrief = () => {
     if (!deliveryState) return;
     navigator.clipboard.writeText(deliveryState.brief);
-    audioEngine.playKeyPress();
     setCopiedBrief(true);
     setTimeout(() => setCopiedBrief(false), 2200);
   };
@@ -105,13 +93,13 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
     <section id="connect" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
       <div className="max-w-3xl space-y-3 mb-12">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <Shield className="w-4 h-4" /> COMM LINK // DEPLOY A PROJECT
+          <MessageSquare className="w-4 h-4" /> CONTACT // START A PROJECT
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          Launch Your <span className="text-gradient-accent">Next Website</span>
+          Let&apos;s Build Your <span className="text-gradient-accent">Next Project</span>
         </h2>
         <p className="text-zinc-400 text-base leading-relaxed">
-          Submit your project brief below to send directly to Fathima&apos;s Gmail inbox ({PERSONAL_INFO.email}).
+          Send your project brief below to reach Fathima directly at {PERSONAL_INFO.email}.
         </p>
       </div>
 
@@ -123,15 +111,15 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                 <div className="text-sm font-heading font-bold text-amber-300 uppercase flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   {deliveryState.delivered
-                    ? 'Brief Transmitted Directly to Fathima!'
-                    : 'Brief Armed — Send via Direct Channel Below'}
+                    ? 'Inquiry Sent to Fathima!'
+                    : 'Brief Ready — Send via Direct Channel Below'}
                 </div>
                 <p className="text-xs font-mono text-zinc-200">
                   {deliveryState.delivered
                     ? `${deliveryState.emailSent ? 'Email delivered to Gmail. ' : ''}${
                         deliveryState.savedToDb ? 'Saved to project database.' : ''
                       }`
-                    : 'Backend SMTP/DB env vars are not active on this host, so use Email App or Copy Brief below to send immediately:'}
+                    : 'Use Email App or Copy Brief below to send immediately:'}
                 </p>
               </div>
 
@@ -189,7 +177,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name or brand"
+                    placeholder="Your name or company"
                     className="w-full px-4 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
                   />
                 </div>
@@ -208,15 +196,16 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Mission Type</label>
+                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Project Type</label>
                 <select
                   value={inquiryType}
                   onChange={(e) => setInquiryType(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
                 >
-                  <option value="Freelance Website Build">Freelance Website / 3D Landing Page</option>
+                  <option value="Freelance Website Build">Website / 3D Landing Page</option>
                   <option value="Full-Stack Web or Flutter App">Full-Stack Web or Flutter App</option>
-                  <option value="AI Feature / Assistant Integration">AI Feature / Assistant Integration</option>
+                  <option value="AI Feature / ML System">AI Feature / ML Integration</option>
+                  <option value="Robotics & Hardware Prototype">Robotics &amp; Hardware Prototype</option>
                   <option value="Technical Collaboration / Co-Build">Technical Collaboration / Co-Build</option>
                 </select>
               </div>
@@ -228,7 +217,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share what kind of website or product you need, reference links, timeline, or how you'd like to collaborate..."
+                  placeholder="Share what you need built, reference links, timeline, or how you'd like to collaborate..."
                   className="w-full px-4 py-3 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
                 />
               </div>
@@ -241,12 +230,12 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Transmitting Brief...</span>
+                    <span>Sending Inquiry...</span>
                   </>
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    <span>Send Directly to Fathima</span>
+                    <span>Send Inquiry</span>
                   </>
                 )}
               </button>
@@ -256,7 +245,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
 
         <div className="lg:col-span-5 space-y-5">
           <div className="hud-frame glass-panel rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-heading font-bold text-white uppercase">Direct Channels</h3>
+            <h3 className="text-lg font-heading font-bold text-white uppercase">Direct Contact</h3>
 
             <div className="p-3.5 rounded-xl bg-black border border-amber-400/35 flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -295,7 +284,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
           </div>
 
           <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
-            <h3 className="text-base font-heading font-bold text-white uppercase">Network Nodes</h3>
+            <h3 className="text-base font-heading font-bold text-white uppercase">Profiles</h3>
             <div className="grid grid-cols-2 gap-3">
               <a
                 href={PERSONAL_INFO.github}

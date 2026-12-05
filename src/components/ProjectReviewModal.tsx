@@ -11,7 +11,6 @@ import {
   MessageSquarePlus,
   Loader2
 } from 'lucide-react';
-import { audioEngine } from '../utils/audio';
 
 interface ProjectReviewModalProps {
   project: Project | null;
@@ -77,7 +76,6 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
     });
     setSubmitting(false);
 
-    audioEngine.playSuccess();
     setReviewerName('');
     setReviewerRole('');
     setComment('');
@@ -129,7 +127,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
                 : 'text-zinc-400 hover:text-white bg-white/5'
             }`}
           >
-            Dossier &amp; Stack
+            Overview &amp; Stack
           </button>
           <button
             onClick={() => setTab('review')}
@@ -164,7 +162,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
 
             <div className="space-y-2.5">
               <h4 className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300">
-                Engineering Specifications
+                Key Highlights
               </h4>
               <ul className="space-y-2 text-sm text-zinc-300">
                 {project.highlights.map((item) => (
@@ -202,7 +200,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
 
             <form onSubmit={handleSubmitReview} className="space-y-4 p-5 rounded-xl bg-white/5 border border-white/15">
               <h4 className="text-sm font-heading font-bold text-white uppercase">
-                Log a Work Audit &amp; Rating
+                Leave a Project Review
               </h4>
 
               <div className="grid sm:grid-cols-2 gap-3">
@@ -261,7 +259,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
                 rows={3}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share feedback on UI, 3D WebGL, architecture, or collaboration ideas..."
+                placeholder="Share feedback on UI, architecture, or collaboration ideas..."
                 className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
               />
 
@@ -281,14 +279,14 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
                 className="px-5 py-2.5 rounded-lg bg-amber-400 text-black font-bold text-xs font-mono uppercase hover:bg-amber-300 disabled:opacity-60 flex items-center gap-2 transition-colors"
               >
                 {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{submitting ? 'Publishing...' : 'Publish Work Review'}</span>
+                <span>{submitting ? 'Publishing...' : 'Publish Review'}</span>
               </button>
             </form>
 
             <div className="space-y-3">
               {projectReviews.length === 0 ? (
                 <p className="text-xs font-mono text-zinc-500 text-center py-4">
-                  No reviews yet for this build — log the first audit above.
+                  No reviews yet for this project — leave the first one above.
                 </p>
               ) : (
                 projectReviews.map((rev) => (
