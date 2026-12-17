@@ -27,7 +27,7 @@ const TOTAL_PAGES = RAIL_STOPS.length;
 
 const slideVariants = {
   enter: (dir: number) => ({
-    x: dir >= 0 ? '8vw' : '-8vw',
+    x: dir >= 0 ? '6vw' : '-6vw',
     opacity: 0
   }),
   center: {
@@ -35,7 +35,7 @@ const slideVariants = {
     opacity: 1
   },
   exit: (dir: number) => ({
-    x: dir >= 0 ? '-8vw' : '8vw',
+    x: dir >= 0 ? '-6vw' : '6vw',
     opacity: 0
   })
 };
@@ -77,9 +77,10 @@ export function App() {
   const [collabDraft, setCollabDraft] = useState<CollabDraft | null>(null);
 
   const panelScrollRef = useRef<HTMLDivElement>(null);
+  const scrollYRef = useRef(0);
   const wheelLockUntilRef = useRef(0);
   const wheelAccumRef = useRef(0);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; inPortrait: boolean } | null>(null);
 
   const navigateToPage = useCallback((targetPage: number, updateHash = true) => {
     setActivePage((prev) => {
@@ -108,6 +109,7 @@ export function App() {
   }, [navigateToPage]);
 
   useEffect(() => {
+    scrollYRef.current = 0;
     if (panelScrollRef.current) {
       panelScrollRef.current.scrollTop = 0;
     }
@@ -302,21 +304,26 @@ export function App() {
 
   return (
     <div
-      className="relative h-screen w-screen overflow-hidden transition-colors duration-300"
+      className="relative h-[100dvh] w-full overflow-hidden transition-colors duration-300"
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--fg-primary)' }}
       onTouchStart={(e) => {
-        if (selectedProject) return;
+        if (selectedProject || !e.touches[0]) return;
+        const target = e.target as HTMLElement | null;
+        const inPortrait = Boolean(target?.closest('[data-portrait-zone="true"]'));
         touchStartRef.current = {
           x: e.touches[0].clientX,
-          y: e.touches[0].clientY
+          y: e.touches[0].clientY,
+          inPortrait
         };
       }}
       onTouchEnd={(e) => {
-        if (selectedProject || !touchStartRef.current) return;
-        const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-        const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+        if (selectedProject || !touchStartRef.current || !e.changedTouches[0]) return;
+        const { x, y, inPortrait } = touchStartRef.current;
         touchStartRef.current = null;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (inPortrait) return;
+        const dx = e.changedTouches[0].clientX - x;
+        const dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
           navigateToPage(activePage + (dx < 0 ? 1 : -1));
         }
       }}
@@ -326,6 +333,7 @@ export function App() {
         imageSrc={PERSONAL_INFO.avatarFull}
         theme={theme}
         activePage={activePage}
+        scrollYRef={scrollYRef}
         onPortraitInteract={handlePortraitInteract}
       />
 
@@ -339,9 +347,12 @@ export function App() {
       {/* Sideways animated page stage */}
       <main
         ref={panelScrollRef}
-        className="relative z-10 h-full w-full overflow-y-auto pt-14"
+        onScroll={(e) => {
+          scrollYRef.current = e.currentTarget.scrollTop;
+        }}
+        className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden overscroll-y-contain pt-14"
       >
-        <AnimatePresence mode="wait" custom={direction}>
+        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div
             key={activePage}
             custom={direction}
@@ -349,8 +360,8 @@ export function App() {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.52, ease: EXPO_EASE }}
-            className="min-h-full"
+            transition={{ duration: 0.36, ease: EXPO_EASE }}
+            className="min-h-full w-full"
           >
             {renderActivePage()}
           </motion.div>

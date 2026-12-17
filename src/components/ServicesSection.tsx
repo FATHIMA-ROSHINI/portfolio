@@ -66,7 +66,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
   };
 
   return (
-    <section id="services" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="services" className="pt-6 pb-28 sm:py-10 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"

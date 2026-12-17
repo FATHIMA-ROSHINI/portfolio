@@ -104,10 +104,10 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
             initial={{ x: '102%' }}
             animate={{ x: 0 }}
             exit={{ x: '102%' }}
-            transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }}
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-[780px] h-full flex flex-col shadow-2xl"
+            className="w-full max-w-[780px] h-[100dvh] flex flex-col shadow-2xl"
             style={{
               backgroundColor: 'var(--case-bg)',
               color: 'var(--case-fg)'

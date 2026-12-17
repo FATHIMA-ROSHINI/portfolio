@@ -5,6 +5,7 @@ interface DotStageCanvasProps {
   imageSrc: string;
   theme: ThemeName;
   activePage: number;
+  scrollYRef?: React.RefObject<number>;
   onPortraitInteract?: () => void;
 }
 
@@ -44,12 +45,18 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
   imageSrc,
   theme,
   activePage,
+  scrollYRef,
   onPortraitInteract
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activePageRef = useRef(activePage);
   const themeRef = useRef(theme);
   const onInteractRef = useRef(onPortraitInteract);
+  const scrollRef = useRef(scrollYRef);
+
+  useEffect(() => {
+    scrollRef.current = scrollYRef;
+  }, [scrollYRef]);
 
   useEffect(() => {
     activePageRef.current = activePage;
@@ -167,15 +174,15 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
 
-      // Compute centered portrait stage rect sized to fit cleanly within 100vh laptops
+      // Compute centered portrait stage rect sized to fit cleanly on desktop & mobile
       const isDesktop = viewW >= 1024;
-      const boxW = isDesktop ? Math.min(390, viewW * 0.3) : Math.min(280, viewW * 0.72);
-      const boxH = Math.min(boxW * 1.12, viewH * (isDesktop ? 0.53 : 0.37));
+      const boxW = isDesktop ? Math.min(390, viewW * 0.3) : Math.min(265, viewW * 0.72);
+      const boxH = Math.min(boxW * 1.12, viewH * (isDesktop ? 0.53 : 0.36));
       const boxX = (viewW - boxW) * 0.5;
-      const boxY = isDesktop ? Math.max(66, (viewH - boxH) * 0.33) : 64;
+      const boxY = isDesktop ? Math.max(66, (viewH - boxH) * 0.33) : 68;
       portraitBox = { x: boxX, y: boxY, w: boxW, h: boxH };
 
-      const gridStep = isDesktop ? 6.5 : 6.2;
+      const gridStep = isDesktop ? 6.5 : 7.4;
       const cols = Math.floor(boxW / gridStep);
       const rows = Math.floor(boxH / gridStep);
 
@@ -305,17 +312,19 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       pointer.y = clientY;
       pointer.active = true;
 
+      const sy = activePageRef.current === 0 ? scrollRef.current?.current ?? 0 : 0;
+      const pTop = portraitBox.y - sy;
       if (
         activePageRef.current === 0 &&
         clientX >= portraitBox.x &&
         clientX <= portraitBox.x + portraitBox.w &&
-        clientY >= portraitBox.y &&
-        clientY <= portraitBox.y + portraitBox.h
+        clientY >= pTop &&
+        clientY <= pTop + portraitBox.h
       ) {
         onInteractRef.current?.();
         const now = performance.now();
         if (now - lastTrailTime > 24) {
-          trail.push({ x: clientX, y: clientY, life: 1, radius: Math.min(130, portraitBox.w * 0.34) });
+          trail.push({ x: clientX, y: clientY, life: 1, radius: Math.min(130, portraitBox.w * 0.36) });
           if (trail.length > 34) trail.shift();
           lastTrailTime = now;
         }
@@ -324,6 +333,9 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
 
     const handlePointerMove = (e: PointerEvent) => updatePointer(e.clientX, e.clientY);
     const handlePointerDown = (e: PointerEvent) => updatePointer(e.clientX, e.clientY);
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    };
     const handlePointerLeave = () => {
       pointer.active = false;
     };
@@ -331,6 +343,7 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
     window.addEventListener('resize', handleResize);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave);
 
     let time = 0;
@@ -344,6 +357,7 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       ctx.clearRect(0, 0, viewW, viewH);
 
       const page = activePageRef.current;
+      const scrollY = page === 0 ? scrollRef.current?.current ?? 0 : 0;
       const isLight = themeRef.current === 'light';
       const primaryRgb = isLight ? '12, 12, 13' : '236, 233, 227';
       const accentRgb = isLight ? '232, 93, 0' : '255, 115, 15';
@@ -360,24 +374,22 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       }
 
       // Draw revealed real photo underneath cursor cutout ONLY on Intro page (page === 0)
+      const pBoxY = portraitBox.y - scrollY;
       const mainRadius = Math.min(138, Math.max(92, portraitBox.w * 0.34));
       if (page === 0 && loadedImg && (trail.length > 0 || pointer.strength > 0.03)) {
         const insidePortrait =
           pointer.smoothX >= portraitBox.x - mainRadius &&
           pointer.smoothX <= portraitBox.x + portraitBox.w + mainRadius &&
-          pointer.smoothY >= portraitBox.y - mainRadius &&
-          pointer.smoothY <= portraitBox.y + portraitBox.h + mainRadius;
+          pointer.smoothY >= pBoxY - mainRadius &&
+          pointer.smoothY <= pBoxY + portraitBox.h + mainRadius;
 
         if (trail.length > 0 || insidePortrait) {
-          // Render photo to a temporary clipped region using offscreen compositing or simple radial clips
           ctx.save();
-          // Rounded clip matching portrait frame boundaries cleanly
           const pad = 4;
           ctx.beginPath();
-          ctx.roundRect(portraitBox.x - pad, portraitBox.y - pad, portraitBox.w + pad * 2, portraitBox.h + pad * 2, 24);
+          ctx.roundRect(portraitBox.x - pad, pBoxY - pad, portraitBox.w + pad * 2, portraitBox.h + pad * 2, 24);
           ctx.clip();
 
-          // Build union path of cursor + trail circles for crisp photo reveal
           ctx.beginPath();
           if (pointer.strength > 0.03 && insidePortrait) {
             const r = mainRadius * 0.85 * pointer.strength;
@@ -393,15 +405,14 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
           ctx.clip();
 
           ctx.globalAlpha = 0.96;
-          ctx.drawImage(loadedImg, imgDrawBox.x, imgDrawBox.y, imgDrawBox.w, imgDrawBox.h);
+          ctx.drawImage(loadedImg, imgDrawBox.x, imgDrawBox.y - scrollY, imgDrawBox.w, imgDrawBox.h);
 
-          // Soft feathered vignette around portrait edges so revealed photo blends into stage
           const bgColor = isLight ? '#f3f3f0' : '#0b0b0c';
-          const edgeGrad = ctx.createLinearGradient(0, portraitBox.y + portraitBox.h * 0.78, 0, portraitBox.y + portraitBox.h);
+          const edgeGrad = ctx.createLinearGradient(0, pBoxY + portraitBox.h * 0.78, 0, pBoxY + portraitBox.h);
           edgeGrad.addColorStop(0, 'rgba(0,0,0,0)');
           edgeGrad.addColorStop(1, bgColor);
           ctx.fillStyle = edgeGrad;
-          ctx.fillRect(portraitBox.x - 10, portraitBox.y + portraitBox.h * 0.78, portraitBox.w + 20, portraitBox.h * 0.25);
+          ctx.fillRect(portraitBox.x - 10, pBoxY + portraitBox.h * 0.78, portraitBox.w + 20, portraitBox.h * 0.25);
 
           ctx.restore();
         }
@@ -413,7 +424,7 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
         const d = dots[i];
         const target =
           page === 0
-            ? { x: d.px, y: d.py, r: d.pr, a: d.pAlpha }
+            ? { x: d.px, y: d.py - scrollY, r: d.pr, a: d.pAlpha }
             : d.targets[Math.min(page - 1, d.targets.length - 1)];
 
         let revealFactor = 0;
@@ -493,6 +504,7 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
     };
   }, [imageSrc]);

@@ -29,8 +29,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-3.5rem)] flex flex-col justify-between pt-4 pb-20 sm:pt-6 sm:pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
-      <div className="flex-1 grid lg:grid-cols-12 gap-6 items-center">
+    <section className="relative min-h-[calc(100dvh-3.5rem)] flex flex-col justify-between pt-3 pb-24 sm:pt-6 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
+      <div className="flex-1 grid lg:grid-cols-12 gap-5 lg:gap-6 items-center">
         {/* Left Editorial Column */}
         <motion.div
           initial={{ opacity: 0, x: -18 }}
@@ -78,9 +78,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </motion.div>
 
         {/* Center Open Stage for DotStageCanvas Portrait */}
-        <div className="lg:col-span-5 order-1 lg:order-2 flex items-end justify-center min-h-[270px] sm:min-h-[330px] lg:min-h-[380px] relative pointer-events-none">
+        <div
+          data-portrait-zone="true"
+          className="lg:col-span-5 order-1 lg:order-2 flex items-end justify-center min-h-[250px] sm:min-h-[320px] lg:min-h-[380px] relative"
+        >
           <div
-            className={`mb-2 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md transition-opacity duration-500 ${
+            className={`mb-2 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md pointer-events-none transition-opacity duration-500 ${
               hasPortraitInteracted ? 'opacity-0' : 'opacity-100'
             }`}
             style={{
@@ -89,7 +92,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               color: 'var(--fg-secondary)'
             }}
           >
-            Move cursor across portrait to reveal photo
+            <span className="hidden sm:inline">Move cursor across portrait to reveal photo</span>
+            <span className="sm:hidden">Touch portrait to reveal photo</span>
           </div>
         </div>
 

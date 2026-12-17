@@ -31,7 +31,7 @@ export const CredentialsSection: React.FC = () => {
   };
 
   return (
-    <section id="about" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="about" className="pt-6 pb-28 sm:py-10 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"

@@ -1,6 +1,8 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { RAIL_STOPS } from '../data/portfolioData';
+import { AnimatePresence, motion } from 'motion/react';
+import { EXPO_EASE } from '../utils/motion';
 
 interface SectionRailProps {
   activePage: number;
@@ -8,24 +10,41 @@ interface SectionRailProps {
 }
 
 export const SectionRail: React.FC<SectionRailProps> = ({ activePage, onSelectPage }) => {
+  const [mobilePickerOpen, setMobilePickerOpen] = useState(false);
+  const railRef = useRef<HTMLElement>(null);
   const progressPercent = (activePage / Math.max(RAIL_STOPS.length - 1, 1)) * 100;
+
+  useEffect(() => {
+    const onOutsideClick = (e: MouseEvent) => {
+      if (railRef.current && !railRef.current.contains(e.target as Node)) {
+        setMobilePickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    return () => document.removeEventListener('mousedown', onOutsideClick);
+  }, []);
 
   return (
     <nav
+      ref={railRef}
       aria-label="Portfolio page timeline"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-3 sm:px-4 py-2 rounded-full border backdrop-blur-md shadow-xl"
+      className="fixed left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full border backdrop-blur-md shadow-xl"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-page) 86%, transparent)',
+        bottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+        backgroundColor: 'color-mix(in srgb, var(--bg-page) 88%, transparent)',
         borderColor: 'var(--border-hairline)',
         width: 'min(760px, calc(100vw - 24px))'
       }}
     >
       <button
         type="button"
-        onClick={() => onSelectPage(Math.max(0, activePage - 1))}
+        onClick={() => {
+          setMobilePickerOpen(false);
+          onSelectPage(Math.max(0, activePage - 1));
+        }}
         disabled={activePage === 0}
         aria-label="Previous page"
-        className="p-1.5 rounded-full border transition-colors disabled:opacity-30 hover:bg-[var(--bg-subtle)] shrink-0"
+        className="p-2 rounded-full border transition-colors disabled:opacity-30 hover:bg-[var(--bg-subtle)] shrink-0"
         style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-primary)' }}
       >
         <ChevronLeft className="w-4 h-4" />
@@ -91,23 +110,82 @@ export const SectionRail: React.FC<SectionRailProps> = ({ activePage, onSelectPa
         </ol>
       </div>
 
-      {/* Compact mobile rail indicator */}
-      <div className="flex-1 flex md:hidden items-center justify-center gap-2 font-mono-meta text-xs">
-        <span style={{ color: 'var(--accent)' }}>{RAIL_STOPS[activePage].tag}</span>
-        <span className="font-sans-ui font-bold" style={{ color: 'var(--fg-primary)' }}>
-          {RAIL_STOPS[activePage].label}
-        </span>
-        <span style={{ color: 'var(--fg-muted)' }}>
-          ({activePage + 1}/{RAIL_STOPS.length})
-        </span>
+      {/* Mobile 1-tap quick-jump trigger + upward menu */}
+      <div className="relative flex-1 flex md:hidden justify-center">
+        <button
+          type="button"
+          onClick={() => setMobilePickerOpen((prev) => !prev)}
+          className="px-3 py-1 rounded-full flex items-center gap-1.5 font-mono-meta text-xs"
+          style={{ color: 'var(--fg-primary)' }}
+          aria-expanded={mobilePickerOpen}
+        >
+          <span style={{ color: 'var(--accent)' }}>{RAIL_STOPS[activePage].tag}</span>
+          <span className="font-sans-ui font-bold">{RAIL_STOPS[activePage].label}</span>
+          <span style={{ color: 'var(--fg-muted)' }}>
+            ({activePage + 1}/{RAIL_STOPS.length})
+          </span>
+          <ChevronUp
+            className={`w-3.5 h-3.5 transition-transform duration-200 ${
+              mobilePickerOpen ? 'rotate-180' : ''
+            }`}
+            style={{ color: 'var(--fg-muted)' }}
+          />
+        </button>
+
+        <AnimatePresence>
+          {mobilePickerOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: EXPO_EASE }}
+              className="absolute bottom-12 left-1/2 -translate-x-1/2 w-56 rounded-2xl border p-1.5 shadow-2xl backdrop-blur-xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bg-surface) 95%, transparent)',
+                borderColor: 'var(--border-strong)'
+              }}
+            >
+              {RAIL_STOPS.map((stop, idx) => {
+                const active = idx === activePage;
+                return (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    onClick={() => {
+                      setMobilePickerOpen(false);
+                      onSelectPage(idx);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs transition-colors"
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                        : { color: 'var(--fg-primary)' }
+                    }
+                  >
+                    <span className="font-semibold">{stop.label}</span>
+                    <span
+                      className="font-mono-meta text-[10px]"
+                      style={{ color: active ? 'var(--bg-page)' : 'var(--accent)' }}
+                    >
+                      {stop.tag}
+                    </span>
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <button
         type="button"
-        onClick={() => onSelectPage(Math.min(RAIL_STOPS.length - 1, activePage + 1))}
+        onClick={() => {
+          setMobilePickerOpen(false);
+          onSelectPage(Math.min(RAIL_STOPS.length - 1, activePage + 1));
+        }}
         disabled={activePage === RAIL_STOPS.length - 1}
         aria-label="Next page"
-        className="p-1.5 rounded-full border transition-colors disabled:opacity-30 hover:bg-[var(--bg-subtle)] shrink-0"
+        className="p-2 rounded-full border transition-colors disabled:opacity-30 hover:bg-[var(--bg-subtle)] shrink-0"
         style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-primary)' }}
       >
         <ChevronRight className="w-4 h-4" />

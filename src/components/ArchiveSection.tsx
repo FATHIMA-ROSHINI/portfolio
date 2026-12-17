@@ -24,7 +24,7 @@ export const ArchiveSection: React.FC<ArchiveSectionProps> = ({
   const archiveProjects = PROJECTS.filter((p) => !p.featured);
 
   return (
-    <section className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section className="pt-6 pb-28 sm:py-10 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
