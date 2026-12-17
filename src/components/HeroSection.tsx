@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import type { ThemeName } from '../types/portfolio';
 import { DotPortraitCanvas } from './DotPortraitCanvas';
@@ -8,9 +8,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  Mail,
-  Sparkles,
-  Image as ImageIcon
+  Mail
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EXPO_EASE } from '../utils/motion';
@@ -20,8 +18,12 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
-  const [portraitMode, setPortraitMode] = useState<'dots' | 'photo'>('dots');
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const handleInteract = useCallback(() => {
+    setHasInteracted(true);
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
@@ -33,7 +35,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
     <section id="top" className="relative pt-10 pb-16 sm:pt-14 sm:pb-24 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Editorial Column (inspired by andreysol.in) */}
+          {/* Left Editorial Column */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -78,71 +80,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
             </div>
           </motion.div>
 
-          {/* Center Interactive Dot-Portrait / Studio Photo Stage */}
+          {/* Center Interactive Portrait: Dot Matrix erases on cursor hover to reveal photo */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.85, ease: EXPO_EASE }}
             className="lg:col-span-5 order-1 lg:order-2"
           >
-            <div className="relative mx-auto w-full max-w-[440px] aspect-[4/4.6] rounded-3xl overflow-hidden border" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-page)' }}>
-              {/* Dot-matrix canvas layer */}
-              <div
-                className={`absolute inset-0 transition-opacity duration-500 ${
-                  portraitMode === 'dots' ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                }`}
-              >
-                <DotPortraitCanvas imageSrc={PERSONAL_INFO.avatarFull} theme={theme} />
-              </div>
-
-              {/* Crisp studio photo layer */}
+            <div
+              className="relative mx-auto w-full max-w-[440px] aspect-[4/4.6] rounded-3xl overflow-hidden border"
+              style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-page)' }}
+            >
+              {/* Underlying Studio Portrait (revealed smoothly as cursor erases the dots) */}
               <img
                 src={PERSONAL_INFO.avatarFull}
                 alt={PERSONAL_INFO.name}
-                className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 ${
-                  portraitMode === 'photo' ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                }`}
+                className="absolute inset-0 w-full h-full object-cover object-top"
               />
 
-              {/* Subtle mode toggle */}
-              <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 p-1 rounded-full border backdrop-blur-md" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)', borderColor: 'var(--border-hairline)' }}>
-                <button
-                  type="button"
-                  onClick={() => setPortraitMode('dots')}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-mono-meta inline-flex items-center gap-1 transition-colors"
-                  style={
-                    portraitMode === 'dots'
-                      ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
-                      : { color: 'var(--fg-secondary)' }
-                  }
-                >
-                  <Sparkles className="w-3 h-3" />
-                  <span>Dots</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPortraitMode('photo')}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-mono-meta inline-flex items-center gap-1 transition-colors"
-                  style={
-                    portraitMode === 'photo'
-                      ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
-                      : { color: 'var(--fg-secondary)' }
-                  }
-                >
-                  <ImageIcon className="w-3 h-3" />
-                  <span>Photo</span>
-                </button>
-              </div>
+              {/* Interactive Dot-Matrix Veil */}
+              <DotPortraitCanvas
+                imageSrc={PERSONAL_INFO.avatarFull}
+                theme={theme}
+                onInteract={handleInteract}
+              />
 
+              {/* Subtle ephemeral hint that disappears once user hovers/reveals */}
               <div
-                className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md pointer-events-none"
+                className={`absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md pointer-events-none transition-opacity duration-500 ${
+                  hasInteracted ? 'opacity-0' : 'opacity-100'
+                }`}
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)',
                   borderColor: 'var(--border-hairline)',
                   color: 'var(--fg-secondary)'
                 }}
               >
-                {portraitMode === 'dots' ? 'Move cursor over portrait' : 'Kerala, India · Remote'}
+                Move cursor across dots to reveal
               </div>
             </div>
           </motion.div>
@@ -224,7 +198,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
           </motion.div>
         </div>
 
-        {/* Condensed Editorial Name Banner + Stats Strip */}
+        {/* Bold Editorial Name Banner + Stats Strip */}
         <div className="mt-14 pt-8 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.95] uppercase tracking-tight font-extrabold" style={{ color: 'var(--fg-primary)' }}>
