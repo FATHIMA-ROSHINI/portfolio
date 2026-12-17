@@ -78,8 +78,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
         <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
           01 / Services
         </div>
-        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
-          From interactive web to <em className="italic">AI &amp; robotics</em>
+        <h2 className="font-display text-3xl sm:text-5xl tracking-tight leading-[1.05]" style={{ color: 'var(--fg-primary)' }}>
+          From interactive web to <span style={{ color: 'var(--accent)' }}>AI &amp; robotics</span>
         </h2>
         <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
           Select the capabilities you need—websites, cross-platform Flutter apps, AI/ML workflows, or embedded hardware—to assemble a project brief.
@@ -119,7 +119,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                  <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
                     {service.title}
                   </h3>
                   <p className="text-xs font-medium mt-1" style={{ color: 'var(--accent)' }}>

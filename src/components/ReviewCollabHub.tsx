@@ -92,8 +92,8 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
         <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
           03 / Reviews &amp; Collaboration
         </div>
-        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
-          Review my work &amp; <em className="italic">collaborate</em>
+        <h2 className="font-display text-3xl sm:text-5xl tracking-tight leading-[1.05]" style={{ color: 'var(--fg-primary)' }}>
+          Review my work &amp; <span style={{ color: 'var(--accent)' }}>collaborate</span>
         </h2>
         <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
           Clients, founders, and fellow engineers can rate any build, share technical feedback, or propose a collaboration directly from live projects.
@@ -111,7 +111,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
             <Briefcase className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+          <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
             Hire for a Project
           </h3>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
@@ -133,7 +133,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
             <Handshake className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+          <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
             Tech &amp; AI Co-Build
           </h3>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
@@ -155,7 +155,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
             <Code2 className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+          <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
             Project Feedback
           </h3>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>

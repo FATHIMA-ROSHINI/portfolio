@@ -43,8 +43,8 @@ export const CredentialsSection: React.FC = () => {
           <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
             04 / Background
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
-            Experience, <em className="italic">skills</em> &amp; certifications
+          <h2 className="font-display text-3xl sm:text-5xl tracking-tight leading-[1.05]" style={{ color: 'var(--fg-primary)' }}>
+            Experience, <span style={{ color: 'var(--accent)' }}>skills</span> &amp; certifications
           </h2>
           <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
             {PERSONAL_INFO.bio}
@@ -118,7 +118,7 @@ export const CredentialsSection: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                  <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
                     {exp.role}
                   </h3>
                   <p className="text-xs font-medium mt-0.5" style={{ color: 'var(--accent)' }}>

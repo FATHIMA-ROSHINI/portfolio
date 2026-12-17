@@ -34,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
         <a
           href="#top"
-          className="text-sm font-semibold tracking-tight hover:underline underline-offset-4 shrink-0"
+          className="font-display text-base font-extrabold tracking-tight hover:underline underline-offset-4 shrink-0"
           style={{ color: 'var(--fg-primary)' }}
         >
           {PERSONAL_INFO.shortName}

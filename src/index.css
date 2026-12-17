@@ -24,8 +24,8 @@
   --stage: #e5e4df;
   --stage-dot: rgba(12, 12, 13, 0.18);
   --shadow-soft: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
-  --font-display: 'Archivo', system-ui, sans-serif;
-  --font-sans: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -78,9 +78,8 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-stretch: 75%;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .font-sans-ui {

@@ -72,8 +72,8 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
           <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
             02 / Selected Work
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
-            Shipped products, <em className="italic">live demos</em> &amp; research
+          <h2 className="font-display text-3xl sm:text-5xl tracking-tight leading-[1.05]" style={{ color: 'var(--fg-primary)' }}>
+            Shipped products, <span style={{ color: 'var(--accent)' }}>live demos</span> &amp; research
           </h2>
           <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
             Each project links directly to its live deployment or GitHub repository. Inspect the details, leave feedback, or collaborate on a similar build.
@@ -208,7 +208,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                         <div className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
                           {project.year}
                         </div>
-                        <h3 className="text-lg font-semibold tracking-tight mt-0.5" style={{ color: 'var(--fg-primary)' }}>
+                        <h3 className="text-lg font-bold tracking-tight mt-0.5" style={{ color: 'var(--fg-primary)' }}>
                           {project.title}
                         </h3>
                         <p className="text-xs mt-0.5" style={{ color: 'var(--accent)' }}>

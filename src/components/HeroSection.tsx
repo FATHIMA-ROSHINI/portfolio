@@ -51,15 +51,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
             <div className="space-y-4">
               <h1 className="sr-only">{PERSONAL_INFO.name} — Freelance Web, App, AI &amp; Robotics Developer</h1>
               <p
-                className="text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.15]"
+                className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.08]"
                 style={{ color: 'var(--fg-primary)' }}
               >
                 Freelance developer,{' '}
-                <span className="whitespace-nowrap" style={{ color: 'var(--accent)' }}>
+                <span style={{ color: 'var(--accent)' }}>
                   AI &amp; robotics builder.
                 </span>
               </p>
-              <p className="text-sm sm:text-[15px] leading-relaxed max-w-sm" style={{ color: 'var(--fg-secondary)' }}>
+              <p className="text-sm sm:text-[15px] font-medium leading-relaxed max-w-sm" style={{ color: 'var(--fg-secondary)' }}>
                 I build custom websites, cross-platform Flutter apps, applied AI/ML systems, and ESP32 hardware prototypes. Below are my services, shipped builds, and GitHub work.
               </p>
             </div>
@@ -158,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
               <div className="font-mono-meta text-[11px] mb-2" style={{ color: 'var(--fg-muted)' }}>
                 Focus areas
               </div>
-              <ul className="space-y-1.5 text-sm" style={{ color: 'var(--fg-primary)' }}>
+              <ul className="space-y-1.5 text-sm font-semibold" style={{ color: 'var(--fg-primary)' }}>
                 {['Websites & 3D WebGL', 'Cross-Platform Flutter Apps', 'Applied AI, ML & Agents', 'ESP32 & Robotics Hardware'].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
                     <span className="w-2 h-[1px]" style={{ backgroundColor: 'var(--accent)' }} />
@@ -227,7 +227,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
         {/* Condensed Editorial Name Banner + Stats Strip */}
         <div className="mt-14 pt-8 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="font-display text-4xl sm:text-6xl lg:text-7xl leading-[0.92] uppercase tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+            <div className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.95] uppercase tracking-tight font-extrabold" style={{ color: 'var(--fg-primary)' }}>
               {PERSONAL_INFO.name}
             </div>
 

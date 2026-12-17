@@ -102,8 +102,8 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
         <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
           05 / Contact
         </div>
-        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
-          Let&apos;s build your <em className="italic">next project</em>
+        <h2 className="font-display text-3xl sm:text-5xl tracking-tight leading-[1.05]" style={{ color: 'var(--fg-primary)' }}>
+          Let&apos;s build your <span style={{ color: 'var(--accent)' }}>next project</span>
         </h2>
         <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
           Send your project brief below to reach Fathima directly at {PERSONAL_INFO.email}.
