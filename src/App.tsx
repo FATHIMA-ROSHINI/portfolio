@@ -1,25 +1,44 @@
-import { useState, useEffect } from 'react';
-import Lenis from 'lenis';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type {
   ThemeName,
   Project,
   WorkReview,
   CollabDraft
 } from './types/portfolio';
-import { PERSONAL_INFO } from './data/portfolioData';
+import { PERSONAL_INFO, RAIL_STOPS } from './data/portfolioData';
 import { Navbar } from './components/Navbar';
+import { DotStageCanvas } from './components/DotStageCanvas';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { WorkShowcase } from './components/WorkShowcase';
+import { ArchiveSection } from './components/ArchiveSection';
 import { ReviewCollabHub } from './components/ReviewCollabHub';
 import { CredentialsSection } from './components/CredentialsSection';
 import { ConnectSection } from './components/ConnectSection';
 import { ProjectReviewModal } from './components/ProjectReviewModal';
 import { SectionRail } from './components/SectionRail';
 import { fetchPublicReviews, submitWorkReview } from './utils/api';
+import { EXPO_EASE } from './utils/motion';
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
 const THEME_STORAGE_KEY = 'fr_portfolio_theme';
+const TOTAL_PAGES = RAIL_STOPS.length;
+
+const slideVariants = {
+  enter: (dir: number) => ({
+    x: dir >= 0 ? '8vw' : '-8vw',
+    opacity: 0
+  }),
+  center: {
+    x: '0vw',
+    opacity: 1
+  },
+  exit: (dir: number) => ({
+    x: dir >= 0 ? '-8vw' : '8vw',
+    opacity: 0
+  })
+};
 
 export function App() {
   const [theme, setTheme] = useState<ThemeName>(() => {
@@ -30,6 +49,10 @@ export function App() {
       return 'dark';
     }
   });
+
+  const [activePage, setActivePage] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [hasPortraitInteracted, setHasPortraitInteracted] = useState(false);
 
   const [reviews, setReviews] = useState<WorkReview[]>(() => {
     try {
@@ -45,6 +68,26 @@ export function App() {
   const [modalInitialTab, setModalInitialTab] = useState<'overview' | 'review'>('overview');
   const [collabDraft, setCollabDraft] = useState<CollabDraft | null>(null);
 
+  const panelScrollRef = useRef<HTMLDivElement>(null);
+  const wheelLockUntilRef = useRef(0);
+  const wheelAccumRef = useRef(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const navigateToPage = useCallback((targetPage: number) => {
+    setActivePage((prev) => {
+      const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, targetPage));
+      if (clamped === prev) return prev;
+      setDirection(clamped > prev ? 1 : -1);
+      return clamped;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (panelScrollRef.current) {
+      panelScrollRef.current.scrollTop = 0;
+    }
+  }, [activePage]);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
@@ -54,30 +97,70 @@ export function App() {
     }
   }, [theme]);
 
-  // Lenis smooth momentum scrolling
+  // Keyboard navigation: Left/Right arrows move sideways across pages
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (selectedProject) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true
-    });
-
-    let rafId = 0;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navigateToPage(activePage + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigateToPage(activePage - 1);
+      }
     };
-  }, []);
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activePage, selectedProject, navigateToPage]);
+
+  // Smooth wheel-to-sideways page navigation (respects inner overflow scrolling first)
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (selectedProject) return;
+
+      const now = performance.now();
+      const scroller = panelScrollRef.current;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+
+      // Horizontal trackpad swipe moves sideways immediately
+      if (absX > absY && absX > 18) {
+        if (now < wheelLockUntilRef.current) return;
+        wheelLockUntilRef.current = now + 620;
+        navigateToPage(activePage + (e.deltaX > 0 ? 1 : -1));
+        return;
+      }
+
+      if (absY < 4) return;
+
+      // Let inner panel scroll vertically if it overflows the viewport
+      if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) {
+        const atTop = scroller.scrollTop <= 2;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) {
+          wheelAccumRef.current = 0;
+          return;
+        }
+      }
+
+      if (now < wheelLockUntilRef.current) return;
+
+      wheelAccumRef.current += e.deltaY;
+      if (Math.abs(wheelAccumRef.current) >= 55) {
+        const delta = wheelAccumRef.current;
+        wheelAccumRef.current = 0;
+        wheelLockUntilRef.current = now + 620;
+        navigateToPage(activePage + (delta > 0 ? 1 : -1));
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [activePage, selectedProject, navigateToPage]);
 
   useEffect(() => {
     let active = true;
@@ -115,7 +198,7 @@ export function App() {
       referenceProject: project.title,
       summaryText: `I reviewed your "${project.title}" project and would love to collaborate or build something similar (${project.techStack.slice(0, 4).join(', ')}).`
     });
-    document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
+    navigateToPage(6);
   };
 
   const handleStartCollab = (prefillSummary: string) => {
@@ -126,77 +209,130 @@ export function App() {
       budgetTier: 'Growth Studio',
       summaryText: prefillSummary
     });
-    document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
+    navigateToPage(6);
+  };
+
+  const handleApplyScope = (draft: CollabDraft) => {
+    setCollabDraft(draft);
+    navigateToPage(6);
+  };
+
+  const handlePortraitInteract = useCallback(() => {
+    setHasPortraitInteracted(true);
+  }, []);
+
+  const renderActivePage = () => {
+    switch (activePage) {
+      case 0:
+        return (
+          <HeroSection
+            hasPortraitInteracted={hasPortraitInteracted}
+            onNavigatePage={navigateToPage}
+          />
+        );
+      case 1:
+        return <ServicesSection onApplyScopeToConnect={handleApplyScope} />;
+      case 2:
+        return (
+          <WorkShowcase
+            reviews={reviews}
+            onSelectProject={(project, initialTab = 'overview') => {
+              setModalInitialTab(initialTab);
+              setSelectedProject(project);
+            }}
+            onCollabWithProject={handleCollabWithProject}
+          />
+        );
+      case 3:
+        return (
+          <ArchiveSection
+            onSelectProject={(project, initialTab = 'overview') => {
+              setModalInitialTab(initialTab);
+              setSelectedProject(project);
+            }}
+            onCollabWithProject={handleCollabWithProject}
+          />
+        );
+      case 4:
+        return (
+          <ReviewCollabHub
+            reviews={reviews}
+            reviewsBackendLive={reviewsBackendLive}
+            onAddReview={handleAddReview}
+            onStartCollab={handleStartCollab}
+          />
+        );
+      case 5:
+        return <CredentialsSection />;
+      case 6:
+      default:
+        return (
+          <ConnectSection
+            key={collabDraft ? `${collabDraft.mode}-${collabDraft.summaryText}` : 'default-connect'}
+            draft={collabDraft}
+          />
+        );
+    }
   };
 
   return (
     <div
-      className="min-h-screen transition-colors duration-300"
+      className="relative h-screen w-screen overflow-hidden transition-colors duration-300"
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--fg-primary)' }}
+      onTouchStart={(e) => {
+        if (selectedProject) return;
+        touchStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY
+        };
+      }}
+      onTouchEnd={(e) => {
+        if (selectedProject || !touchStartRef.current) return;
+        const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+        const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+        touchStartRef.current = null;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          navigateToPage(activePage + (dx < 0 ? 1 : -1));
+        }
+      }}
     >
+      {/* Full-viewport interactive morphing dot stage */}
+      <DotStageCanvas
+        imageSrc={PERSONAL_INFO.avatarFull}
+        theme={theme}
+        activePage={activePage}
+        onPortraitInteract={handlePortraitInteract}
+      />
+
       <Navbar
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        activePage={activePage}
+        onNavigatePage={navigateToPage}
       />
 
-      <main>
-        <HeroSection theme={theme} />
-
-        <ServicesSection onApplyScopeToConnect={setCollabDraft} />
-
-        <WorkShowcase
-          reviews={reviews}
-          onSelectProject={(project, initialTab = 'overview') => {
-            setModalInitialTab(initialTab);
-            setSelectedProject(project);
-          }}
-          onCollabWithProject={handleCollabWithProject}
-        />
-
-        <ReviewCollabHub
-          reviews={reviews}
-          reviewsBackendLive={reviewsBackendLive}
-          onAddReview={handleAddReview}
-          onStartCollab={handleStartCollab}
-        />
-
-        <CredentialsSection />
-
-        <ConnectSection
-          key={collabDraft ? `${collabDraft.mode}-${collabDraft.summaryText}` : 'default-connect'}
-          draft={collabDraft}
-        />
+      {/* Sideways animated page stage */}
+      <main
+        ref={panelScrollRef}
+        className="relative z-10 h-full w-full overflow-y-auto pt-14"
+      >
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={activePage}
+            custom={direction}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.52, ease: EXPO_EASE }}
+            className="min-h-full"
+          >
+            {renderActivePage()}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      <footer
-        className="border-t transition-colors duration-300 pb-20 md:pb-24"
-        style={{
-          borderColor: 'var(--border-hairline)',
-          backgroundColor: 'var(--bg-page)'
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--fg-secondary)' }}>
-          <div>
-            © {new Date().getFullYear()} <span className="font-semibold" style={{ color: 'var(--fg-primary)' }}>{PERSONAL_INFO.name}</span> · Freelance Web, App, AI &amp; Robotics
-          </div>
-          <div className="flex flex-wrap items-center gap-5 font-medium">
-            <a href="#services" className="hover:underline">
-              Services
-            </a>
-            <a href="#work" className="hover:underline">
-              Work
-            </a>
-            <a href="#reviews" className="hover:underline">
-              Reviews
-            </a>
-            <a href="#connect" className="hover:underline">
-              Contact
-            </a>
-          </div>
-        </div>
-      </footer>
-
-      <SectionRail />
+      <SectionRail activePage={activePage} onSelectPage={navigateToPage} />
 
       <ProjectReviewModal
         key={selectedProject ? `${selectedProject.id}-${modalInitialTab}` : 'closed-modal'}

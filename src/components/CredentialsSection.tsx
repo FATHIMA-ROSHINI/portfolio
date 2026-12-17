@@ -11,7 +11,7 @@ import {
   Database
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { EXPO_EASE, VIEWPORT_ONCE, fadeUpVariants } from '../utils/motion';
+import { EXPO_EASE, fadeUpVariants } from '../utils/motion';
 
 type CredentialTab = 'experience' | 'skills' | 'certs';
 
@@ -31,12 +31,11 @@ export const CredentialsSection: React.FC = () => {
   };
 
   return (
-    <section id="about" className="py-20 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="about" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
       >
         <div className="space-y-3 max-w-2xl">

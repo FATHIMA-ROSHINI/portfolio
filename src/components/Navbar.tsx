@@ -8,41 +8,68 @@ import { EXPO_EASE } from '../utils/motion';
 interface NavbarProps {
   theme: ThemeName;
   onToggleTheme: () => void;
+  activePage: number;
+  onNavigatePage: (pageIndex: number) => void;
 }
 
-const NAV_LINKS = [
-  { label: 'Services', href: '#services' },
-  { label: 'Work', href: '#work' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'Background', href: '#about' },
+const PAGE_LINKS = [
+  { label: 'Services', page: 1 },
+  { label: 'Work', page: 2 },
+  { label: 'Archive', page: 3 },
+  { label: 'Reviews', page: 4 },
+  { label: 'Background', page: 5 }
+];
+
+const EXTERNAL_LINKS = [
   { label: 'Email', href: `mailto:${PERSONAL_INFO.email}`, external: false },
   { label: 'GitHub', href: PERSONAL_INFO.github, external: true },
   { label: 'LinkedIn', href: PERSONAL_INFO.linkedin, external: true }
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  theme,
+  onToggleTheme,
+  activePage,
+  onNavigatePage
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header
-      className="sticky top-0 z-40 w-full backdrop-blur-md border-b transition-colors duration-300"
+      className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-md border-b transition-colors duration-300"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-page) 86%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)',
         borderColor: 'var(--border-hairline)'
       }}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
-        <a
-          href="#top"
-          className="font-display text-base font-extrabold tracking-tight hover:underline underline-offset-4 shrink-0"
+        <button
+          type="button"
+          onClick={() => onNavigatePage(0)}
+          className="font-display text-base font-extrabold tracking-tight hover:underline underline-offset-4 shrink-0 text-left"
           style={{ color: 'var(--fg-primary)' }}
         >
           {PERSONAL_INFO.shortName}
-        </a>
+        </button>
 
         <div className="flex items-center gap-5">
-          <nav className="hidden lg:flex items-center gap-5 text-[13px] font-medium">
-            {NAV_LINKS.map((link) => (
+          <nav className="hidden lg:flex items-center gap-5 text-[13px] font-semibold">
+            {PAGE_LINKS.map((link) => {
+              const active = activePage === link.page;
+              return (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => onNavigatePage(link.page)}
+                  className="transition-colors hover:underline underline-offset-4"
+                  style={{ color: active ? 'var(--accent)' : 'var(--fg-secondary)' }}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+            <span className="h-3.5 w-[1px]" style={{ backgroundColor: 'var(--border-hairline)' }} />
+            {EXTERNAL_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -72,12 +99,13 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               <span className="hidden sm:inline">{theme === 'dark' ? 'Paper' : 'Ink'}</span>
             </button>
 
-            <a
-              href="#connect"
+            <button
+              type="button"
+              onClick={() => onNavigatePage(6)}
               className="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold btn-primary"
             >
               Hire / Contact
-            </a>
+            </button>
 
             <button
               type="button"
@@ -108,27 +136,56 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               borderColor: 'var(--border-hairline)'
             }}
           >
-            {NAV_LINKS.map((link) => (
-              <a
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigatePage(0);
+              }}
+              className="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold hover:bg-[var(--bg-subtle)]"
+              style={{ color: activePage === 0 ? 'var(--accent)' : 'var(--fg-primary)' }}
+            >
+              Intro
+            </button>
+            {PAGE_LINKS.map((link) => (
+              <button
                 key={link.label}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[var(--bg-subtle)]"
-                style={{ color: 'var(--fg-primary)' }}
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigatePage(link.page);
+                }}
+                className="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold hover:bg-[var(--bg-subtle)]"
+                style={{ color: activePage === link.page ? 'var(--accent)' : 'var(--fg-primary)' }}
               >
                 {link.label}
-              </a>
+              </button>
             ))}
+            <div className="pt-2 flex flex-wrap gap-2">
+              {EXTERNAL_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-1.5 rounded-full text-xs font-medium btn-secondary"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
             <div className="pt-2">
-              <a
-                href="#connect"
-                onClick={() => setMobileMenuOpen(false)}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigatePage(6);
+                }}
                 className="block w-full text-center py-2.5 rounded-full text-xs font-semibold btn-primary"
               >
                 Hire / Contact
-              </a>
+              </button>
             </div>
           </motion.div>
         )}

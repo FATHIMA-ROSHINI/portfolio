@@ -8,6 +8,16 @@ import type {
 import avatarFullImg from '../assets/avatar_full.jpg';
 import avatarPortraitImg from '../assets/avatar_portrait.jpg';
 
+export const RAIL_STOPS = [
+  { id: 'intro', tag: 'Hi', label: 'Intro' },
+  { id: 'services', tag: '01', label: 'Services' },
+  { id: 'work', tag: '02', label: 'Work' },
+  { id: 'archive', tag: '03', label: 'Archive' },
+  { id: 'reviews', tag: '04', label: 'Reviews' },
+  { id: 'background', tag: '05', label: 'Background' },
+  { id: 'contact', tag: '06', label: 'Contact' }
+] as const;
+
 export const PERSONAL_INFO = {
   name: 'Fathima Roshini Siyad',
   shortName: 'Fathima Roshini',

@@ -11,7 +11,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { EXPO_EASE, VIEWPORT_ONCE, fadeUpVariants, staggerParentVariants } from '../utils/motion';
+import { EXPO_EASE, fadeUpVariants, staggerParentVariants } from '../utils/motion';
 
 interface ServicesSectionProps {
   onApplyScopeToConnect: (draft: CollabDraft) => void;
@@ -63,16 +63,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
       budgetTier,
       summaryText
     });
-    document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section id="services" className="py-20 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="services" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="max-w-2xl space-y-3 mb-12"
       >
         <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
@@ -89,8 +87,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
       <motion.div
         variants={staggerParentVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10"
       >
         {FREELANCE_SERVICES.map((service) => {
@@ -168,9 +165,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
 
       <motion.div
         initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.7, ease: EXPO_EASE }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, ease: EXPO_EASE }}
         className="editorial-card rounded-3xl p-6 sm:p-8"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">

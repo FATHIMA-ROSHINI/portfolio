@@ -11,7 +11,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { VIEWPORT_ONCE, fadeUpVariants, staggerParentVariants } from '../utils/motion';
+import { fadeUpVariants, staggerParentVariants } from '../utils/motion';
 
 interface ReviewCollabHubProps {
   reviews: WorkReview[];
@@ -81,12 +81,11 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
   };
 
   return (
-    <section id="reviews" className="py-20 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="reviews" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="max-w-2xl space-y-3 mb-12"
       >
         <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
@@ -103,8 +102,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
       <motion.div
         variants={staggerParentVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="grid md:grid-cols-3 gap-5 mb-12"
       >
         <motion.div variants={fadeUpVariants} className="editorial-card rounded-2xl p-6 space-y-3">

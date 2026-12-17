@@ -10,7 +10,7 @@ import {
   MessageSquarePlus
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { EXPO_EASE, VIEWPORT_ONCE, fadeUpVariants } from '../utils/motion';
+import { EXPO_EASE, fadeUpVariants } from '../utils/motion';
 
 interface WorkShowcaseProps {
   reviews: WorkReview[];
@@ -27,12 +27,6 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoverPreview, setHoverPreview] = useState<{
-    project: Project;
-    x: number;
-    y: number;
-  } | null>(null);
-
   const filteredProjects = PROJECTS.filter((project) => {
     const matchesCategory = selectedCategory === 'All' || project.category === selectedCategory;
     const q = searchQuery.toLowerCase();
@@ -48,9 +42,6 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
   const featuredCards = isDefaultAllView
     ? filteredProjects.filter((p) => p.featured)
     : filteredProjects;
-  const archiveRows = isDefaultAllView
-    ? filteredProjects.filter((p) => !p.featured)
-    : [];
 
   const getProjectReviewStats = (projectId: string) => {
     const matching = reviews.filter((r) => r.projectId === projectId);
@@ -60,12 +51,11 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
   };
 
   return (
-    <section id="work" className="py-20 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="work" className="py-10 pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={VIEWPORT_ONCE}
+        animate="visible"
         className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
       >
         <div className="space-y-3 max-w-2xl">
@@ -147,10 +137,9 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
               return (
                 <motion.article
                   key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={VIEWPORT_ONCE}
-                  transition={{ duration: 0.65, delay: Math.min(idx * 0.06, 0.24), ease: EXPO_EASE }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.2), ease: EXPO_EASE }}
                   className="editorial-card rounded-2xl overflow-hidden flex flex-col justify-between group"
                 >
                   <div>
@@ -304,111 +293,6 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
               );
             })}
           </div>
-
-          {/* Editorial Index for Additional GitHub Repositories */}
-          {archiveRows.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.7, ease: EXPO_EASE }}
-              className="mt-14 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-2xl sm:text-3xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
-                  More Repositories &amp; Prototypes
-                </h3>
-                <span className="font-mono-meta text-xs" style={{ color: 'var(--fg-muted)' }}>
-                  {archiveRows.length} builds
-                </span>
-              </div>
-
-              <div
-                className="editorial-card rounded-2xl divide-y overflow-hidden"
-                style={{ borderColor: 'var(--border-hairline)' }}
-                onMouseLeave={() => setHoverPreview(null)}
-              >
-                {archiveRows.map((project) => (
-                  <div
-                    key={project.id}
-                    onMouseEnter={(e) =>
-                      setHoverPreview({ project, x: e.clientX, y: e.clientY })
-                    }
-                    onMouseMove={(e) =>
-                      setHoverPreview({ project, x: e.clientX, y: e.clientY })
-                    }
-                    className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-subtle)]"
-                    style={{ borderColor: 'var(--border-hairline)' }}
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-semibold text-sm" style={{ color: 'var(--fg-primary)' }}>
-                          {project.title}
-                        </span>
-                        <span
-                          className="font-mono-meta text-[11px] px-2 py-0.5 rounded-full border"
-                          style={{
-                            borderColor: 'var(--border-hairline)',
-                            color: 'var(--fg-secondary)'
-                          }}
-                        >
-                          {project.category}
-                        </span>
-                      </div>
-                      <p className="text-xs line-clamp-1" style={{ color: 'var(--fg-secondary)' }}>
-                        {project.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject(project, 'overview')}
-                        className="px-3.5 py-1.5 rounded-full text-xs font-medium btn-secondary"
-                      >
-                        Details
-                      </button>
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-2 rounded-full border transition-colors hover:bg-[var(--bg-page)]"
-                          style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-primary)' }}
-                          aria-label={`${project.title} GitHub`}
-                        >
-                          <GithubIcon className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-          {/* Floating Cursor Preview for Archive Index Rows (desktop pointer) */}
-          {hoverPreview && (
-            <div
-              aria-hidden="true"
-              className="hidden lg:block fixed z-30 pointer-events-none w-72 rounded-xl overflow-hidden border shadow-2xl transition-opacity duration-200"
-              style={{
-                left: Math.min(hoverPreview.x + 24, window.innerWidth - 310),
-                top: Math.max(hoverPreview.y - 100, 76),
-                borderColor: 'var(--border-strong)',
-                backgroundColor: 'var(--bg-surface)'
-              }}
-            >
-              <img
-                src={hoverPreview.project.image}
-                alt=""
-                className="w-full h-40 object-cover grayscale contrast-110"
-              />
-              <div className="px-3.5 py-2.5 flex items-center justify-between font-mono-meta text-[11px]" style={{ color: 'var(--fg-primary)' }}>
-                <span className="truncate">{hoverPreview.project.title}</span>
-                <span style={{ color: 'var(--accent)' }}>{hoverPreview.project.year}</span>
-              </div>
-            </div>
-          )}
         </>
       )}
     </section>
