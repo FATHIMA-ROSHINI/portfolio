@@ -1,7 +1,4 @@
-export type ThemeName =
-  | 'obsidian-bw'
-  | 'stealth-matte'
-  | 'titanium-chrome';
+export type ThemeName = 'light' | 'dark';
 
 export type ProjectCategory =
   | 'All'
@@ -92,19 +89,4 @@ export interface CertificateItem {
   issuer: string;
   date: string;
   credentialId?: string;
-}
-
-export interface TerminalLog {
-  id: string;
-  type: 'input' | 'output' | 'error' | 'system' | 'success';
-  content: string;
-  timestamp: string;
-}
-
-export interface ThreeDConfig {
-  enabled: boolean;
-  shape: 'arcReactor' | 'armorLattice' | 'hudGlobe' | 'gyroCore';
-  speed: number;
-  particleDensity: 'low' | 'medium' | 'high';
-  interactiveMouse: boolean;
 }

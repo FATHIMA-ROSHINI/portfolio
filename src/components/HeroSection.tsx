@@ -1,20 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
-import { Tilt3DCard } from './Tilt3DCard';
+import type { ThemeName } from '../types/portfolio';
+import { AmbientHeroCanvas } from './AmbientHeroCanvas';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import {
   ArrowUpRight,
+  ArrowDownRight,
   Check,
   Copy,
-  Layers,
   Mail,
-  MessageSquareHeart,
-  Sparkles,
   MapPin
 } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { EXPO_EASE, maskLineVariants } from '../utils/motion';
 
-export const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  theme: ThemeName;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
   const [copied, setCopied] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start']
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, 36]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
@@ -23,157 +35,245 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section id="top" className="relative pt-10 pb-20 md:pt-16 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Pitch */}
-        <div className="lg:col-span-7 space-y-7 z-10">
-          <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-amber-400/45 bg-black/80 backdrop-blur-md text-[11px] font-mono uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-            <span className="text-amber-300 font-bold">AVAILABLE FOR FREELANCE</span>
-            <span className="text-zinc-500">//</span>
-            <span className="text-white">WEB, APPS, AI &amp; ROBOTICS</span>
-          </div>
+    <section ref={heroRef} id="top" className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <AmbientHeroCanvas theme={theme} />
 
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-black tracking-tight leading-[1.05] text-white uppercase">
-              Custom <span className="text-gradient-accent">Websites, Apps</span>, AI &amp; Robotics Systems.
-            </h1>
-            <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl">
-              I&apos;m <strong className="text-white">{PERSONAL_INFO.name}</strong> — Full-Stack Developer, AI/ML Engineer &amp; Robotics Builder. I design and ship 3D websites, Flutter apps, practical AI tools, and hardware prototypes for founders and teams.
-            </p>
-          </div>
-
-          {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center gap-3.5">
-            <a
-              href="#connect"
-              className="px-6 py-3.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center gap-2 hover:bg-amber-300 transition-all shadow-[0_0_32px_rgba(245,197,66,0.3)] active:scale-[0.98]"
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left Editorial Statement */}
+          <div className="lg:col-span-7 space-y-7">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EXPO_EASE }}
+              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--fg-secondary)'
+              }}
             >
-              <Sparkles className="w-4 h-4" />
-              <span>Start a Project</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+              <span
+                className="w-2 h-2 rounded-full animate-pulse"
+                style={{ backgroundColor: 'var(--emerald)' }}
+              />
+              <span>Available for freelance &amp; collaborations</span>
+            </motion.div>
 
-            <a
-              href="#work"
-              className="px-6 py-3.5 rounded-xl border border-white/25 bg-black/75 text-white font-semibold text-xs font-mono uppercase tracking-wider flex items-center gap-2 hover:border-amber-400 hover:text-amber-300 transition-all"
-            >
-              <Layers className="w-4 h-4 text-amber-300" />
-              <span>View Projects</span>
-            </a>
+            <div className="space-y-5">
+              <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] leading-[1.03] tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    custom={0.06}
+                    variants={maskLineVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="block"
+                  >
+                    Crafting thoughtful <em className="italic" style={{ color: 'var(--accent)' }}>websites,</em>
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    custom={0.16}
+                    variants={maskLineVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="block"
+                  >
+                    Flutter apps, <em className="italic" style={{ color: 'var(--accent)' }}>AI systems</em>
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    custom={0.26}
+                    variants={maskLineVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="block"
+                  >
+                    &amp; robotics hardware.
+                  </motion.span>
+                </span>
+              </h1>
 
-            <a
-              href="#reviews"
-              className="px-5 py-3.5 rounded-xl border border-amber-400/35 text-amber-200 hover:text-black hover:bg-amber-400 font-mono text-xs uppercase tracking-wider flex items-center gap-2 transition-all"
-            >
-              <MessageSquareHeart className="w-4 h-4" />
-              <span>Collaborate</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Right Profile Card */}
-        <div className="lg:col-span-5 z-10">
-          <Tilt3DCard className="hud-frame rounded-2xl p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-400 border-b border-amber-400/20 pb-2.5">
-              <span>FREELANCE DEVELOPER</span>
-              <span className="text-amber-300 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
-                OPEN FOR WORK
-              </span>
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.34, ease: EXPO_EASE }}
+                className="text-base sm:text-lg leading-relaxed max-w-xl"
+                style={{ color: 'var(--fg-secondary)' }}
+              >
+                I&apos;m <strong className="font-semibold" style={{ color: 'var(--fg-primary)' }}>{PERSONAL_INFO.name}</strong> — Full-Stack Developer, AI/ML Engineer, and Robotics Builder. I partner with founders and teams to take ideas from clean prototypes to live, production-ready products.
+              </motion.p>
             </div>
 
-            <div className="relative h-80 sm:h-96 rounded-xl overflow-hidden border border-amber-400/25 bg-black group">
-              <img
-                src={PERSONAL_INFO.avatarFull}
-                alt={PERSONAL_INFO.name}
-                className="w-full h-full object-cover object-top grayscale contrast-125 brightness-95 group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.44, ease: EXPO_EASE }}
+              className="flex flex-wrap items-center gap-3.5"
+            >
+              <a
+                href="#connect"
+                className="px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 btn-primary"
+              >
+                <span>Start a Project</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
 
-              <div className="absolute top-3 left-3">
-                <span className="px-3 py-1 rounded-full bg-black/85 backdrop-blur-md border border-amber-400/45 text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                  FREELANCE WEB, AI &amp; ROBOTICS
-                </span>
-              </div>
+              <a
+                href="#work"
+                className="px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 btn-secondary"
+              >
+                <span>View Selected Work</span>
+                <ArrowDownRight className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+              </a>
+            </motion.div>
+          </div>
 
-              <div className="absolute bottom-3 left-3 right-3 p-3.5 rounded-xl bg-black/90 backdrop-blur-md border border-amber-400/30 flex items-center gap-3">
+          {/* Right Editorial Profile Frame */}
+          <motion.div
+            style={{ y: portraitY }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.2, ease: EXPO_EASE }}
+            className="lg:col-span-5"
+          >
+            <div className="editorial-card rounded-3xl p-4 sm:p-5 space-y-4">
+              <div className="relative h-80 sm:h-96 rounded-2xl overflow-hidden group" style={{ backgroundColor: 'var(--bg-subtle)' }}>
                 <img
-                  src={PERSONAL_INFO.avatarPortrait}
-                  alt="Fathima Roshini portrait"
-                  className="w-12 h-12 rounded-lg object-cover grayscale contrast-125 border border-amber-400/50 shrink-0"
+                  src={PERSONAL_INFO.avatarFull}
+                  alt={PERSONAL_INFO.name}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="font-heading font-bold text-sm text-white truncate uppercase tracking-wide">
-                    {PERSONAL_INFO.name}
-                  </div>
-                  <div className="text-[11px] font-mono text-zinc-300 flex items-center gap-1 truncate">
-                    <MapPin className="w-3 h-3 text-amber-300 shrink-0" />
-                    <span>Kerala, India • Remote Worldwide</span>
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(to top, rgba(17,17,16,0.72) 0%, rgba(17,17,16,0.12) 45%, transparent 100%)'
+                  }}
+                />
+
+                <div className="absolute top-3.5 left-3.5">
+                  <span
+                    className="px-3 py-1 rounded-full text-[11px] font-mono-meta font-medium backdrop-blur-md"
+                    style={{
+                      backgroundColor: 'rgba(22, 22, 20, 0.78)',
+                      color: '#FAF9F6'
+                    }}
+                  >
+                    FREELANCE WEB, AI &amp; ROBOTICS
+                  </span>
+                </div>
+
+                <div
+                  className="absolute bottom-3.5 left-3.5 right-3.5 p-3.5 rounded-2xl backdrop-blur-md flex items-center gap-3 border"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
+                    borderColor: 'var(--border-hairline)'
+                  }}
+                >
+                  <img
+                    src={PERSONAL_INFO.avatarPortrait}
+                    alt="Fathima Roshini portrait"
+                    className="w-11 h-11 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm truncate" style={{ color: 'var(--fg-primary)' }}>
+                      {PERSONAL_INFO.name}
+                    </div>
+                    <div className="text-xs flex items-center gap-1 truncate" style={{ color: 'var(--fg-secondary)' }}>
+                      <MapPin className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
+                      <span>Kerala, India · Remote Worldwide</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button
-                onClick={handleCopyEmail}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-amber-400/15 border border-amber-400/30 text-xs font-mono text-white transition-colors"
-                title="Copy email address"
-              >
-                <Mail className="w-3.5 h-3.5 text-amber-300" />
-                <span className="truncate max-w-[180px]">{PERSONAL_INFO.email}</span>
-                {copied ? (
-                  <Check className="w-3.5 h-3.5 text-amber-300" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                )}
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-mono-meta transition-colors hover:bg-[var(--bg-subtle)]"
+                  style={{
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--fg-primary)'
+                  }}
+                  title="Copy email address"
+                >
+                  <Mail className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                  <span className="truncate max-w-[185px]">{PERSONAL_INFO.email}</span>
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5" style={{ color: 'var(--emerald)' }} />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" style={{ color: 'var(--fg-muted)' }} />
+                  )}
+                </button>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={PERSONAL_INFO.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-white/5 hover:bg-amber-400 hover:text-black border border-white/15 text-zinc-200 transition-colors"
-                  aria-label="GitHub"
-                >
-                  <GithubIcon className="w-4 h-4" />
-                </a>
-                <a
-                  href={PERSONAL_INFO.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-white/5 hover:bg-amber-400 hover:text-black border border-white/15 text-zinc-200 transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedinIcon className="w-4 h-4" />
-                </a>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={PERSONAL_INFO.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2.5 rounded-full border transition-colors hover:bg-[var(--bg-subtle)]"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      color: 'var(--fg-primary)'
+                    }}
+                    aria-label="GitHub"
+                  >
+                    <GithubIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2.5 rounded-full border transition-colors hover:bg-[var(--bg-subtle)]"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      color: 'var(--fg-primary)'
+                    }}
+                    aria-label="LinkedIn"
+                  >
+                    <LinkedinIcon className="w-4 h-4" />
+                  </a>
+                </div>
               </div>
             </div>
-          </Tilt3DCard>
+          </motion.div>
         </div>
-      </div>
 
-      {/* Key Metrics Strip */}
-      <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-        {PERSONAL_INFO.stats.map((stat, idx) => (
-          <div
-            key={stat.label}
-            className="hud-frame glass-panel rounded-xl p-5 hover:border-amber-400/60 transition-colors"
-          >
-            <div className="text-[10px] font-mono text-amber-300/80 uppercase tracking-widest mb-1">
-              0{idx + 1}
+        {/* Clean Architectural Key Metrics Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.5, ease: EXPO_EASE }}
+          className="mt-16 grid grid-cols-2 lg:grid-cols-4 border-t border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          {PERSONAL_INFO.stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`py-6 px-4 sm:px-6 ${
+                idx % 2 === 1 ? 'border-l lg:border-l' : idx > 0 ? 'lg:border-l' : ''
+              } ${idx >= 2 ? 'border-t lg:border-t-0' : ''}`}
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="font-mono-meta text-[11px] mb-1" style={{ color: 'var(--fg-muted)' }}>
+                0{idx + 1}
+              </div>
+              <div className="font-display text-3xl sm:text-4xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                {stat.value}
+              </div>
+              <div className="text-xs font-semibold mt-1" style={{ color: 'var(--fg-primary)' }}>
+                {stat.label}
+              </div>
+              <div className="text-xs mt-0.5" style={{ color: 'var(--fg-secondary)' }}>
+                {stat.detail}
+              </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-heading font-black text-white">
-              {stat.value}
-            </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-amber-200 mt-1">
-              {stat.label}
-            </div>
-            <div className="text-[11px] font-mono text-zinc-400 mt-0.5">{stat.detail}</div>
-          </div>
-        ))}
+          ))}
+        </motion.div>
       </div>
     </section>
   );

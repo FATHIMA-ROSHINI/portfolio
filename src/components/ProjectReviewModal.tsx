@@ -5,12 +5,13 @@ import {
   X,
   ExternalLink,
   Check,
-  Layers,
   Star,
   Handshake,
   MessageSquarePlus,
   Loader2
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { EXPO_EASE } from '../utils/motion';
 
 interface ProjectReviewModalProps {
   project: Project | null;
@@ -55,13 +56,11 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
     return () => window.removeEventListener('keydown', onEsc);
   }, [project, onClose]);
 
-  if (!project) return null;
-
-  const projectReviews = reviews.filter((r) => r.projectId === project.id);
+  const projectReviews = project ? reviews.filter((r) => r.projectId === project.id) : [];
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewerName.trim() || !comment.trim() || submitting) return;
+    if (!project || !reviewerName.trim() || !comment.trim() || submitting) return;
 
     setSubmitting(true);
     const result = await onAddReview({
@@ -81,272 +80,348 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
     setComment('');
     setSubmitMessage(
       result.persistedToDb
-        ? `✓ Review published to public database for ${project.title}!`
+        ? `Review published to public database for ${project.title}.`
         : result.emailSent
-        ? `✓ Review logged & emailed to Fathima for ${project.title}!`
-        : `✓ Review logged locally for ${project.title}.`
+        ? `Review logged & emailed to Fathima for ${project.title}.`
+        : `Review saved locally for ${project.title}.`
     );
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        className="hud-frame w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl glass-panel bg-black/95 p-6 sm:p-8 space-y-6 text-white relative shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-lg border border-white/20 hover:bg-amber-400 hover:text-black text-zinc-300 transition-colors"
-          aria-label="Close modal"
         >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="space-y-2 pr-12">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-amber-300">
-            <Layers className="w-4 h-4" />
-            <span>{project.category}</span>
-            <span>//</span>
-            <span className="text-white">{project.impactMetric}</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-heading font-black text-white uppercase">
-            {project.title}
-          </h2>
-          <p className="text-xs font-mono text-zinc-400">{project.subtitle}</p>
-        </div>
-
-        <div className="flex items-center gap-2 border-b border-white/15 pb-3">
-          <button
-            onClick={() => setTab('overview')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono uppercase font-bold transition-colors ${
-              tab === 'overview'
-                ? 'bg-amber-400 text-black'
-                : 'text-zinc-400 hover:text-white bg-white/5'
-            }`}
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.35, ease: EXPO_EASE }}
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border p-6 sm:p-8 space-y-6 relative shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-hairline)',
+              color: 'var(--fg-primary)'
+            }}
+            onClick={(e) => e.stopPropagation()}
           >
-            Overview &amp; Stack
-          </button>
-          <button
-            onClick={() => setTab('review')}
-            className={`px-4 py-2 rounded-lg text-xs font-mono uppercase font-bold flex items-center gap-1.5 transition-colors ${
-              tab === 'review'
-                ? 'bg-amber-400 text-black'
-                : 'text-zinc-400 hover:text-white bg-white/5'
-            }`}
-          >
-            <MessageSquarePlus className="w-3.5 h-3.5" />
-            <span>Review ({projectReviews.length})</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-5 right-5 p-2 rounded-full border transition-colors hover:bg-[var(--bg-subtle)]"
+              style={{
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--fg-primary)'
+              }}
+              aria-label="Close modal"
+            >
+              <X className="w-4 h-4" />
+            </button>
 
-        {tab === 'overview' ? (
-          <div className="space-y-6">
-            <div className="relative h-56 sm:h-64 rounded-xl overflow-hidden border border-amber-400/25">
-              <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover grayscale contrast-125"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 text-xs font-mono text-zinc-200 bg-black/85 backdrop-blur-md px-3.5 py-2 rounded-lg border border-amber-400/30">
-                {project.collabNote}
+            <div className="space-y-1.5 pr-12">
+              <div className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+                {project.category} · {project.impactMetric}
               </div>
+              <h2 className="font-display text-3xl sm:text-4xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                {project.title}
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--fg-secondary)' }}>
+                {project.subtitle}
+              </p>
             </div>
 
-            <p className="text-sm sm:text-base text-zinc-200 leading-relaxed">
-              {project.longDescription}
-            </p>
-
-            <div className="space-y-2.5">
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300">
-                Key Highlights
-              </h4>
-              <ul className="space-y-2 text-sm text-zinc-300">
-                {project.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div
+              className="flex items-center gap-2 border-b pb-3"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <button
+                type="button"
+                onClick={() => setTab('overview')}
+                className="px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                style={
+                  tab === 'overview'
+                    ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                    : { backgroundColor: 'var(--bg-subtle)', color: 'var(--fg-secondary)' }
+                }
+              >
+                Overview &amp; Stack
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('review')}
+                className="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                style={
+                  tab === 'review'
+                    ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                    : { backgroundColor: 'var(--bg-subtle)', color: 'var(--fg-secondary)' }
+                }
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5" />
+                <span>Review ({projectReviews.length})</span>
+              </button>
             </div>
 
-            <div className="space-y-2.5">
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300">
-                Technology Stack
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 rounded text-xs font-mono bg-white/5 border border-white/20 text-white"
+            {tab === 'overview' ? (
+              <div className="space-y-6">
+                <div className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--border-hairline)' }}>
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{ background: 'linear-gradient(to top, rgba(17,17,16,0.72) 0%, transparent 60%)' }}
+                  />
+                  <div
+                    className="absolute bottom-3 left-3 right-3 text-xs backdrop-blur-md px-3.5 py-2.5 rounded-xl border"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
+                      borderColor: 'var(--border-hairline)',
+                      color: 'var(--fg-primary)'
+                    }}
                   >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {submitMessage && (
-              <div className="p-4 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-mono text-amber-200">
-                {submitMessage}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmitReview} className="space-y-4 p-5 rounded-xl bg-white/5 border border-white/15">
-              <h4 className="text-sm font-heading font-bold text-white uppercase">
-                Leave a Project Review
-              </h4>
-
-              <div className="grid sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  value={reviewerName}
-                  onChange={(e) => setReviewerName(e.target.value)}
-                  placeholder="Your Name *"
-                  className="px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
-                />
-                <input
-                  type="text"
-                  value={reviewerRole}
-                  onChange={(e) => setReviewerRole(e.target.value)}
-                  placeholder="Role / Company"
-                  className="px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-mono text-zinc-400 mr-1">Score:</span>
-                  {[1, 2, 3, 4, 5].map((num) => (
-                    <button
-                      type="button"
-                      key={num}
-                      onClick={() => setRating(num)}
-                      className="p-1 hover:scale-110 transition-transform"
-                      aria-label={`Rate ${num} stars`}
-                    >
-                      <Star
-                        className={`w-5 h-5 ${
-                          num <= rating ? 'text-amber-300 fill-amber-300' : 'text-zinc-600'
-                        }`}
-                      />
-                    </button>
-                  ))}
+                    {project.collabNote}
+                  </div>
                 </div>
 
-                <select
-                  value={focusArea}
-                  onChange={(e) => setFocusArea(e.target.value as WorkReview['focusArea'])}
-                  className="px-3 py-1.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
-                >
-                  {FOCUS_AREAS.map((area) => (
-                    <option key={area} value={area}>
-                      Focus: {area}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <textarea
-                required
-                rows={3}
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                placeholder="Share feedback on UI, architecture, or collaboration ideas..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
-              />
-
-              <label className="flex items-center gap-2 text-xs font-mono text-zinc-400 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={collabInterest}
-                  onChange={(e) => setCollabInterest(e.target.checked)}
-                  className="accent-amber-400"
-                />
-                <span>Interested in collaborating or hiring based on this work</span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-5 py-2.5 rounded-lg bg-amber-400 text-black font-bold text-xs font-mono uppercase hover:bg-amber-300 disabled:opacity-60 flex items-center gap-2 transition-colors"
-              >
-                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{submitting ? 'Publishing...' : 'Publish Review'}</span>
-              </button>
-            </form>
-
-            <div className="space-y-3">
-              {projectReviews.length === 0 ? (
-                <p className="text-xs font-mono text-zinc-500 text-center py-4">
-                  No reviews yet for this project — leave the first one above.
+                <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                  {project.longDescription}
                 </p>
-              ) : (
-                projectReviews.map((rev) => (
-                  <div key={rev.id} className="p-4 rounded-xl bg-white/5 border border-white/15 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-sm font-bold text-white">{rev.reviewerName}</span>
-                        <span className="text-xs font-mono text-zinc-400 ml-2">
-                          • {rev.reviewerRole}
-                        </span>
-                      </div>
-                      <span className="flex items-center gap-1 text-xs font-mono text-amber-300 font-bold">
-                        <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" /> {rev.rating}/5
+
+                <div className="space-y-2.5">
+                  <h4 className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+                    Key Highlights
+                  </h4>
+                  <ul className="space-y-2 text-sm" style={{ color: 'var(--fg-secondary)' }}>
+                    {project.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h4 className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+                    Technology Stack
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {project.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 rounded-full font-mono-meta text-xs border"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-hairline)',
+                          color: 'var(--fg-primary)'
+                        }}
+                      >
+                        {tech}
                       </span>
-                    </div>
-                    <p className="text-xs text-zinc-300 leading-relaxed">{rev.comment}</p>
+                    ))}
                   </div>
-                ))
-              )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {submitMessage && (
+                  <div
+                    className="p-4 rounded-2xl border text-xs font-medium"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--fg-primary)'
+                    }}
+                  >
+                    {submitMessage}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleSubmitReview}
+                  className="space-y-4 p-5 rounded-2xl border"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--border-hairline)'
+                  }}
+                >
+                  <h4 className="text-sm font-semibold" style={{ color: 'var(--fg-primary)' }}>
+                    Leave a Project Review
+                  </h4>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={reviewerName}
+                      onChange={(e) => setReviewerName(e.target.value)}
+                      placeholder="Your Name *"
+                      className="px-3.5 py-2.5 rounded-xl text-xs input-editorial"
+                    />
+                    <input
+                      type="text"
+                      value={reviewerRole}
+                      onChange={(e) => setReviewerRole(e.target.value)}
+                      placeholder="Role / Company"
+                      className="px-3.5 py-2.5 rounded-xl text-xs input-editorial"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs mr-1" style={{ color: 'var(--fg-secondary)' }}>
+                        Score:
+                      </span>
+                      {[1, 2, 3, 4, 5].map((num) => (
+                        <button
+                          type="button"
+                          key={num}
+                          onClick={() => setRating(num)}
+                          className="p-1 hover:scale-110 transition-transform"
+                          aria-label={`Rate ${num} stars`}
+                        >
+                          <Star
+                            className="w-5 h-5"
+                            style={{
+                              color: num <= rating ? 'var(--accent)' : 'var(--border-strong)',
+                              fill: num <= rating ? 'var(--accent)' : 'transparent'
+                            }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+
+                    <select
+                      value={focusArea}
+                      onChange={(e) => setFocusArea(e.target.value as WorkReview['focusArea'])}
+                      className="px-3 py-1.5 rounded-xl text-xs input-editorial"
+                    >
+                      {FOCUS_AREAS.map((area) => (
+                        <option key={area} value={area}>
+                          Focus: {area}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <textarea
+                    required
+                    rows={3}
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="Share feedback on UI, architecture, or collaboration ideas..."
+                    className="w-full px-3.5 py-2.5 rounded-xl text-xs input-editorial resize-none"
+                  />
+
+                  <label className="flex items-center gap-2 text-xs cursor-pointer" style={{ color: 'var(--fg-secondary)' }}>
+                    <input
+                      type="checkbox"
+                      checked={collabInterest}
+                      onChange={(e) => setCollabInterest(e.target.checked)}
+                      className="accent-[var(--accent)]"
+                    />
+                    <span>Interested in collaborating or hiring based on this work</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 disabled:opacity-60 btn-primary"
+                  >
+                    {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{submitting ? 'Publishing...' : 'Publish Review'}</span>
+                  </button>
+                </form>
+
+                <div className="space-y-3">
+                  {projectReviews.length === 0 ? (
+                    <p className="text-xs text-center py-4" style={{ color: 'var(--fg-muted)' }}>
+                      No reviews yet for this project — leave the first one above.
+                    </p>
+                  ) : (
+                    projectReviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="p-4 rounded-2xl border space-y-2"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-hairline)'
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-sm font-semibold" style={{ color: 'var(--fg-primary)' }}>
+                              {rev.reviewerName}
+                            </span>
+                            <span className="text-xs ml-2" style={{ color: 'var(--fg-muted)' }}>
+                              · {rev.reviewerRole}
+                            </span>
+                          </div>
+                          <span className="flex items-center gap-1 font-mono-meta text-xs font-medium" style={{ color: 'var(--accent)' }}>
+                            <Star className="w-3.5 h-3.5" style={{ color: 'var(--accent)', fill: 'var(--accent)' }} /> {rev.rating}/5
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                          {rev.comment}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
+              className="pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onCollabWithProject(project);
+                  onClose();
+                }}
+                className="px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 btn-secondary"
+              >
+                <Handshake className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                <span>Collaborate Similar</span>
+              </button>
+
+              <div className="flex items-center gap-2.5">
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 btn-secondary"
+                  >
+                    <GithubIcon className="w-4 h-4" /> Repository
+                  </a>
+                )}
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 btn-primary"
+                  >
+                    <span>Live Demo</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-
-        <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-          <button
-            onClick={() => {
-              onCollabWithProject(project);
-              onClose();
-            }}
-            className="px-4 py-2.5 rounded-lg border border-amber-400/50 bg-amber-400/15 text-amber-300 hover:bg-amber-400 hover:text-black text-xs font-mono font-bold uppercase flex items-center gap-2 transition-all"
-          >
-            <Handshake className="w-4 h-4" />
-            <span>Collaborate Similar</span>
-          </button>
-
-          <div className="flex items-center gap-2.5">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-lg border border-white/25 hover:bg-amber-400 hover:text-black text-xs font-mono text-white flex items-center gap-2 transition-colors"
-              >
-                <GithubIcon className="w-4 h-4" /> Repository
-              </a>
-            )}
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-lg bg-amber-400 text-black font-bold text-xs font-mono uppercase flex items-center gap-2 hover:bg-amber-300 transition-colors"
-              >
-                <span>Live Demo</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

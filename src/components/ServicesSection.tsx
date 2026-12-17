@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { FREELANCE_SERVICES } from '../data/portfolioData';
 import type { CollabDraft } from '../types/portfolio';
-import { Tilt3DCard } from './Tilt3DCard';
 import {
   Globe,
   Layers,
@@ -9,10 +8,10 @@ import {
   Brain,
   Cpu,
   Check,
-  ArrowRight,
-  SlidersHorizontal,
-  Briefcase
+  ArrowRight
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { EXPO_EASE, VIEWPORT_ONCE, fadeUpVariants, staggerParentVariants } from '../utils/motion';
 
 interface ServicesSectionProps {
   onApplyScopeToConnect: (draft: CollabDraft) => void;
@@ -38,18 +37,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
   };
 
   const getIcon = (icon: string) => {
+    const style = { color: 'var(--accent)' };
     switch (icon) {
       case 'globe':
-        return <Globe className="w-5 h-5 text-amber-300" />;
+        return <Globe className="w-5 h-5" style={style} />;
       case 'layers':
-        return <Layers className="w-5 h-5 text-amber-300" />;
+        return <Layers className="w-5 h-5" style={style} />;
       case 'smartphone':
-        return <Smartphone className="w-5 h-5 text-amber-300" />;
+        return <Smartphone className="w-5 h-5" style={style} />;
       case 'brain':
-        return <Brain className="w-5 h-5 text-amber-300" />;
+        return <Brain className="w-5 h-5" style={style} />;
       case 'cpu':
       default:
-        return <Cpu className="w-5 h-5 text-amber-300" />;
+        return <Cpu className="w-5 h-5" style={style} />;
     }
   };
 
@@ -67,55 +67,77 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
   };
 
   return (
-    <section id="services" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
-      <div className="max-w-3xl space-y-3 mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <Briefcase className="w-4 h-4" /> SERVICES // FREELANCE OFFERINGS
+    <section id="services" className="py-20 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+      <motion.div
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="max-w-2xl space-y-3 mb-12"
+      >
+        <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
+          01 / Services
         </div>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          From 3D Websites to <span className="text-gradient-accent">AI &amp; Robotics</span>
+        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
+          From interactive web to <em className="italic">AI &amp; robotics</em>
         </h2>
-        <p className="text-zinc-400 text-base leading-relaxed">
-          Select the capabilities you need below—covering websites, cross-platform Flutter apps, AI/ML workflows, and robotics hardware—and send your project brief.
+        <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+          Select the capabilities you need—websites, cross-platform Flutter apps, AI/ML workflows, or embedded hardware—to assemble a project brief.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+      <motion.div
+        variants={staggerParentVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10"
+      >
         {FREELANCE_SERVICES.map((service) => {
           const isSelected = selectedIds.includes(service.id);
           return (
-            <Tilt3DCard
+            <motion.div
               key={service.id}
-              maxTilt={5}
-              className={`hud-frame rounded-2xl p-6 flex flex-col justify-between ${
-                isSelected ? 'border-amber-400 ring-1 ring-amber-400/60' : ''
-              }`}
+              variants={fadeUpVariants}
+              className="editorial-card rounded-2xl p-6 flex flex-col justify-between"
+              style={{
+                borderColor: isSelected ? 'var(--accent)' : undefined,
+                boxShadow: isSelected ? 'var(--shadow-soft)' : undefined
+              }}
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/35">
+                  <div
+                    className="p-2.5 rounded-xl"
+                    style={{ backgroundColor: 'var(--accent-soft)' }}
+                  >
                     {getIcon(service.icon)}
                   </div>
-                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white/5 border border-amber-400/25 text-amber-200">
-                    {service.code} • {service.timeline}
+                  <span className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
+                    {service.code} · {service.timeline}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-heading font-bold text-white uppercase tracking-tight">
+                  <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
                     {service.title}
                   </h3>
-                  <p className="text-xs font-mono text-amber-300/90 mt-1">{service.tagline}</p>
+                  <p className="text-xs font-medium mt-1" style={{ color: 'var(--accent)' }}>
+                    {service.tagline}
+                  </p>
                 </div>
 
-                <p className="text-sm text-zinc-400 leading-relaxed">
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
                   {service.description}
                 </p>
 
-                <ul className="space-y-2 pt-3 border-t border-white/10 text-xs text-zinc-300">
+                <ul
+                  className="space-y-2 pt-3 border-t text-xs"
+                  style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-secondary)' }}
+                >
                   {service.deliverables.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -126,64 +148,86 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => toggleService(service.id)}
-                className={`mt-5 w-full py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all ${
+                className="mt-6 w-full py-2.5 rounded-full text-xs font-semibold transition-all duration-200"
+                style={
                   isSelected
-                    ? 'bg-amber-400 text-black'
-                    : 'bg-white/5 border border-white/20 text-white hover:border-amber-400/60 hover:text-amber-300'
-                }`}
+                    ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                    : {
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--fg-primary)',
+                        border: '1px solid var(--border-hairline)'
+                      }
+                }
               >
-                {isSelected ? '✓ Selected' : '+ Select Service'}
+                {isSelected ? 'Selected in Brief' : 'Select Service'}
               </button>
-            </Tilt3DCard>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
-      <div className="hud-frame glass-panel rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.7, ease: EXPO_EASE }}
+        className="editorial-card rounded-3xl p-6 sm:p-8"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-4 flex-1">
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-amber-300">
-              <SlidersHorizontal className="w-4 h-4" /> PROJECT SCOPE BUILDER
+            <div className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+              Project Scope Builder
             </div>
-            <h3 className="text-xl sm:text-2xl font-heading font-bold text-white uppercase">
-              Customize Your Build or Collaboration Scope
+            <h3 className="font-display text-2xl sm:text-3xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+              Customize your timeline and engagement
             </h3>
 
-            <div className="grid sm:grid-cols-3 gap-4 pt-2">
+            <div className="grid sm:grid-cols-3 gap-4 pt-1">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Engagement</label>
+                <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                  Engagement
+                </label>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMode('freelance')}
-                    className={`py-2 px-3 rounded-lg text-xs font-mono border transition-all ${
-                      mode === 'freelance'
-                        ? 'bg-amber-400 text-black border-amber-400 font-bold'
-                        : 'border-white/20 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    Hire Build
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMode('collab')}
-                    className={`py-2 px-3 rounded-lg text-xs font-mono border transition-all ${
-                      mode === 'collab'
-                        ? 'bg-amber-400 text-black border-amber-400 font-bold'
-                        : 'border-white/20 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    Co-Build
-                  </button>
+                  {[
+                    { id: 'freelance', label: 'Client Build' },
+                    { id: 'collab', label: 'Co-Build' }
+                  ].map((item) => {
+                    const active = mode === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setMode(item.id as CollabDraft['mode'])}
+                        className="py-2 px-3 rounded-xl text-xs font-medium border transition-colors"
+                        style={
+                          active
+                            ? {
+                                backgroundColor: 'var(--fg-primary)',
+                                color: 'var(--bg-page)',
+                                borderColor: 'var(--fg-primary)'
+                              }
+                            : {
+                                backgroundColor: 'var(--bg-page)',
+                                color: 'var(--fg-secondary)',
+                                borderColor: 'var(--border-hairline)'
+                              }
+                        }
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Timeline</label>
+                <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                  Timeline
+                </label>
                 <select
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-xl text-xs input-editorial"
                 >
                   {TIMELINES.map((t) => (
                     <option key={t} value={t}>
@@ -194,11 +238,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Scope Tier</label>
+                <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                  Scope Tier
+                </label>
                 <select
                   value={budgetTier}
                   onChange={(e) => setBudgetTier(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-xl text-xs input-editorial"
                 >
                   {BUDGET_TIERS.map((b) => (
                     <option key={b} value={b}>
@@ -210,11 +256,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
             </div>
           </div>
 
-          <div className="lg:w-72 shrink-0 p-5 rounded-xl bg-black border border-amber-400/35 space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
-              Selected Services ({selectedIds.length})
+          <div
+            className="lg:w-72 shrink-0 p-5 rounded-2xl border space-y-3"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-hairline)'
+            }}
+          >
+            <div className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
+              Selected ({selectedIds.length})
             </div>
-            <div className="text-sm font-semibold text-white">
+            <div className="text-sm font-semibold leading-snug" style={{ color: 'var(--fg-primary)' }}>
               {FREELANCE_SERVICES.filter((s) => selectedIds.includes(s.id))
                 .map((s) => s.title)
                 .join(' + ')}
@@ -222,14 +274,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onApplyScopeTo
             <button
               type="button"
               onClick={handleProceed}
-              className="w-full py-3 px-4 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 transition-all"
+              className="w-full py-3 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-2 btn-primary"
             >
               <span>Continue to Contact</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

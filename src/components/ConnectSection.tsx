@@ -9,11 +9,12 @@ import {
   Check,
   Copy,
   MapPin,
-  MessageSquare,
   ArrowUpRight,
   Loader2,
   CheckCircle2
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { VIEWPORT_ONCE, fadeUpVariants } from '../utils/motion';
 
 interface ConnectSectionProps {
   draft: CollabDraft | null;
@@ -90,31 +91,43 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
   };
 
   return (
-    <section id="connect" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
-      <div className="max-w-3xl space-y-3 mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <MessageSquare className="w-4 h-4" /> CONTACT // START A PROJECT
+    <section id="connect" className="py-20 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+      <motion.div
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="max-w-2xl space-y-3 mb-12"
+      >
+        <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
+          05 / Contact
         </div>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          Let&apos;s Build Your <span className="text-gradient-accent">Next Project</span>
+        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
+          Let&apos;s build your <em className="italic">next project</em>
         </h2>
-        <p className="text-zinc-400 text-base leading-relaxed">
+        <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
           Send your project brief below to reach Fathima directly at {PERSONAL_INFO.email}.
         </p>
-      </div>
+      </motion.div>
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 hud-frame glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-7 editorial-card rounded-3xl p-6 sm:p-8 space-y-6">
           {deliveryState ? (
-            <div className="space-y-5 animate-fade-in">
-              <div className="p-4 rounded-xl bg-amber-400/15 border border-amber-400/45 space-y-1.5">
-                <div className="text-sm font-heading font-bold text-amber-300 uppercase flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
+            <div className="space-y-5">
+              <div
+                className="p-4 rounded-2xl border space-y-1.5"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent)'
+                }}
+              >
+                <div className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                  <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   {deliveryState.delivered
                     ? 'Inquiry Sent to Fathima!'
                     : 'Brief Ready — Send via Direct Channel Below'}
                 </div>
-                <p className="text-xs font-mono text-zinc-200">
+                <p className="text-xs" style={{ color: 'var(--fg-secondary)' }}>
                   {deliveryState.delivered
                     ? `${deliveryState.emailSent ? 'Email delivered to Gmail. ' : ''}${
                         deliveryState.savedToDb ? 'Saved to project database.' : ''
@@ -123,14 +136,21 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                 </p>
               </div>
 
-              <pre className="p-4 rounded-xl bg-black border border-white/20 text-xs font-mono text-zinc-200 whitespace-pre-wrap leading-relaxed">
+              <pre
+                className="p-4 rounded-2xl border font-mono-meta text-xs whitespace-pre-wrap leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--fg-primary)'
+                }}
+              >
                 {deliveryState.brief}
               </pre>
 
               <div className="grid sm:grid-cols-3 gap-3">
                 <a
                   href={mailtoHref}
-                  className="py-3 px-4 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase flex items-center justify-center gap-2 hover:bg-amber-300"
+                  className="py-3 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-2 btn-primary"
                 >
                   <Mail className="w-4 h-4" /> Email App
                 </a>
@@ -139,7 +159,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                   href={PERSONAL_INFO.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-3 px-4 rounded-xl border border-amber-400/50 bg-black text-amber-300 font-bold text-xs font-mono uppercase flex items-center justify-center gap-2 hover:bg-amber-400 hover:text-black transition-colors"
+                  className="py-3 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-2 btn-secondary"
                 >
                   <LinkedinIcon className="w-4 h-4" /> LinkedIn DM
                 </a>
@@ -147,9 +167,9 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                 <button
                   type="button"
                   onClick={handleCopyBrief}
-                  className="py-3 px-4 rounded-xl border border-white/25 bg-white/5 hover:bg-white/15 text-white font-mono text-xs uppercase flex items-center justify-center gap-2"
+                  className="py-3 px-4 rounded-full text-xs font-medium flex items-center justify-center gap-2 btn-secondary"
                 >
-                  {copiedBrief ? <Check className="w-4 h-4 text-amber-300" /> : <Copy className="w-4 h-4" />}
+                  {copiedBrief ? <Check className="w-4 h-4" style={{ color: 'var(--emerald)' }} /> : <Copy className="w-4 h-4" />}
                   <span>{copiedBrief ? 'Copied' : 'Copy Brief'}</span>
                 </button>
               </div>
@@ -162,7 +182,8 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                   setEmail('');
                   setMessage('');
                 }}
-                className="text-xs font-mono text-zinc-400 hover:text-amber-300 underline"
+                className="text-xs font-medium hover:underline"
+                style={{ color: 'var(--fg-secondary)' }}
               >
                 ← Send another inquiry
               </button>
@@ -171,36 +192,42 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
             <form onSubmit={handleSubmitInquiry} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-mono uppercase text-zinc-400 block">Your Name *</label>
+                  <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                    Your Name *
+                  </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name or company"
-                    className="w-full px-4 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                    className="w-full px-4 py-2.5 rounded-xl text-xs input-editorial"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-mono uppercase text-zinc-400 block">Your Email *</label>
+                  <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                    Your Email *
+                  </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full px-4 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                    className="w-full px-4 py-2.5 rounded-xl text-xs input-editorial"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Project Type</label>
+                <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                  Project Type
+                </label>
                 <select
                   value={inquiryType}
                   onChange={(e) => setInquiryType(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-4 py-2.5 rounded-xl text-xs input-editorial"
                 >
                   <option value="Freelance Website Build">Website / 3D Landing Page</option>
                   <option value="Full-Stack Web or Flutter App">Full-Stack Web or Flutter App</option>
@@ -211,21 +238,23 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase text-zinc-400 block">Project Brief &amp; Goals *</label>
+                <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                  Project Brief &amp; Goals *
+                </label>
                 <textarea
                   required
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share what you need built, reference links, timeline, or how you'd like to collaborate..."
-                  className="w-full px-4 py-3 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
+                  className="w-full px-4 py-3 rounded-xl text-xs input-editorial resize-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 disabled:opacity-60 transition-colors shadow-[0_0_24px_rgba(245,197,66,0.25)]"
+                className="w-full py-3.5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-60 btn-primary"
               >
                 {submitting ? (
                   <>
@@ -234,7 +263,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
+                    <Send className="w-3.5 h-3.5" />
                     <span>Send Inquiry</span>
                   </>
                 )}
@@ -244,53 +273,78 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
         </div>
 
         <div className="lg:col-span-5 space-y-5">
-          <div className="hud-frame glass-panel rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-heading font-bold text-white uppercase">Direct Contact</h3>
+          <div className="editorial-card rounded-3xl p-6 space-y-4">
+            <h3 className="font-display text-2xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+              Direct Contact
+            </h3>
 
-            <div className="p-3.5 rounded-xl bg-black border border-amber-400/35 flex items-center justify-between gap-3">
+            <div
+              className="p-3.5 rounded-2xl border flex items-center justify-between gap-3"
+              style={{
+                backgroundColor: 'var(--bg-subtle)',
+                borderColor: 'var(--border-hairline)'
+              }}
+            >
               <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase text-amber-300">Primary Email</div>
-                <div className="text-xs font-mono font-semibold text-white truncate">
+                <div className="font-mono-meta text-[10px]" style={{ color: 'var(--accent)' }}>
+                  Primary Email
+                </div>
+                <div className="font-mono-meta text-xs font-medium truncate" style={{ color: 'var(--fg-primary)' }}>
                   {PERSONAL_INFO.email}
                 </div>
               </div>
               <button
+                type="button"
                 onClick={handleCopyEmail}
-                className="p-2 rounded-lg border border-white/20 hover:bg-amber-400 hover:text-black text-zinc-200 transition-colors"
+                className="p-2 rounded-full border transition-colors hover:bg-[var(--bg-page)]"
+                style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-primary)' }}
                 title="Copy email"
               >
-                {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedEmail ? (
+                  <Check className="w-4 h-4" style={{ color: 'var(--emerald)' }} />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
 
             <a
               href={`mailto:${PERSONAL_INFO.email}`}
-              className="p-3.5 rounded-xl bg-amber-400 text-black hover:bg-amber-300 flex items-center justify-between transition-colors"
+              className="p-4 rounded-2xl flex items-center justify-between btn-primary"
             >
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4" />
                 <div>
-                  <div className="text-xs font-mono font-bold uppercase">Open Email Client</div>
-                  <div className="text-[11px] font-mono">Direct freelance &amp; collab inbox</div>
+                  <div className="text-xs font-semibold">Open Email Client</div>
+                  <div className="text-[11px] opacity-80">Direct freelance &amp; collab inbox</div>
                 </div>
               </div>
               <ArrowUpRight className="w-4 h-4" />
             </a>
 
-            <div className="p-3.5 rounded-xl bg-black border border-white/15 flex items-center gap-3 text-xs font-mono text-zinc-300">
-              <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
+            <div
+              className="p-3.5 rounded-2xl border flex items-center gap-3 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-subtle)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--fg-secondary)'
+              }}
+            >
+              <MapPin className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
               <span>{PERSONAL_INFO.location}</span>
             </div>
           </div>
 
-          <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
-            <h3 className="text-base font-heading font-bold text-white uppercase">Profiles</h3>
+          <div className="editorial-card rounded-3xl p-6 space-y-3">
+            <h3 className="text-base font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+              Profiles
+            </h3>
             <div className="grid grid-cols-2 gap-3">
               <a
                 href={PERSONAL_INFO.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3.5 rounded-xl bg-black hover:bg-amber-400 hover:text-black border border-white/20 flex items-center gap-2.5 text-xs font-mono text-white transition-colors"
+                className="p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-medium btn-secondary"
               >
                 <GithubIcon className="w-4 h-4" />
                 <span>GitHub</span>
@@ -299,7 +353,7 @@ export const ConnectSection: React.FC<ConnectSectionProps> = ({ draft }) => {
                 href={PERSONAL_INFO.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3.5 rounded-xl bg-black hover:bg-amber-400 hover:text-black border border-white/20 flex items-center gap-2.5 text-xs font-mono text-white transition-colors"
+                className="p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-medium btn-secondary"
               >
                 <LinkedinIcon className="w-4 h-4" />
                 <span>LinkedIn</span>

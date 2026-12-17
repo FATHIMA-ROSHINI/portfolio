@@ -10,6 +10,8 @@ import {
   Server,
   Database
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { EXPO_EASE, VIEWPORT_ONCE, fadeUpVariants } from '../utils/motion';
 
 type CredentialTab = 'experience' | 'skills' | 'certs';
 
@@ -17,32 +19,45 @@ export const CredentialsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CredentialTab>('experience');
 
   const getSkillIcon = (icon: 'Layout' | 'Server' | 'Database') => {
+    const style = { color: 'var(--accent)' };
     switch (icon) {
       case 'Layout':
-        return <Layout className="w-4 h-4 text-amber-300" />;
+        return <Layout className="w-4 h-4" style={style} />;
       case 'Server':
-        return <Server className="w-4 h-4 text-amber-300" />;
+        return <Server className="w-4 h-4" style={style} />;
       case 'Database':
-        return <Database className="w-4 h-4 text-amber-300" />;
+        return <Database className="w-4 h-4" style={style} />;
     }
   };
 
   return (
-    <section id="about" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+    <section id="about" className="py-20 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+      <motion.div
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
+      >
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-            <Award className="w-4 h-4" /> BACKGROUND // EXPERIENCE &amp; SKILLS
+          <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
+            04 / Background
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-            Experience, <span className="text-gradient-accent">Skills</span> &amp; Certifications
+          <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
+            Experience, <em className="italic">skills</em> &amp; certifications
           </h2>
-          <p className="text-zinc-400 text-base leading-relaxed">
+          <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
             {PERSONAL_INFO.bio}
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-2 p-1.5 rounded-xl glass-panel">
+        <div
+          className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-full border"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-hairline)'
+          }}
+        >
           {[
             { id: 'experience', label: 'Experience', icon: Briefcase },
             { id: 'skills', label: 'Skills', icon: Code2 },
@@ -53,46 +68,75 @@ export const CredentialsSection: React.FC = () => {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id as CredentialTab)}
-                className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 transition-all ${
-                  active ? 'bg-amber-400 text-black' : 'text-zinc-300 hover:text-amber-300'
-                }`}
+                className="relative px-4 py-2 rounded-full text-xs font-medium flex items-center gap-2 transition-colors"
+                style={{ color: active ? 'var(--bg-page)' : 'var(--fg-secondary)' }}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="credTabPill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-full"
+                    style={{ backgroundColor: 'var(--fg-primary)' }}
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
       {activeTab === 'experience' && (
-        <div className="grid md:grid-cols-2 gap-6 animate-fade-in">
+        <motion.div
+          key="exp"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EXPO_EASE }}
+          className="grid md:grid-cols-2 gap-6"
+        >
           {EXPERIENCES.map((exp) => (
-            <div key={exp.id} className="hud-frame glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
+            <div key={exp.id} className="editorial-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded text-[10px] font-mono bg-amber-400 text-black font-bold uppercase">
+                  <span
+                    className="px-3 py-1 rounded-full font-mono-meta text-[11px]"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--fg-primary)'
+                    }}
+                  >
                     {exp.period}
                   </span>
                   {exp.type === 'Education' ? (
-                    <GraduationCap className="w-4 h-4 text-amber-300" />
+                    <GraduationCap className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   ) : (
-                    <Briefcase className="w-4 h-4 text-amber-300" />
+                    <Briefcase className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-heading font-bold text-white uppercase">{exp.role}</h3>
-                  <p className="text-xs font-mono text-amber-300 mt-0.5">{exp.company}</p>
+                  <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                    {exp.role}
+                  </h3>
+                  <p className="text-xs font-medium mt-0.5" style={{ color: 'var(--accent)' }}>
+                    {exp.company}
+                  </p>
                 </div>
 
-                <p className="text-sm text-zinc-400 leading-relaxed">{exp.description}</p>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                  {exp.description}
+                </p>
 
-                <ul className="space-y-2 pt-2 border-t border-white/10 text-xs text-zinc-300">
+                <ul
+                  className="space-y-2 pt-3 border-t text-xs"
+                  style={{ borderColor: 'var(--border-hairline)', color: 'var(--fg-secondary)' }}
+                >
                   {exp.achievements.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -103,7 +147,12 @@ export const CredentialsSection: React.FC = () => {
                 {exp.tech.map((t) => (
                   <span
                     key={t}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/5 border border-white/15 text-zinc-300"
+                    className="px-2.5 py-0.5 rounded-full font-mono-meta text-[11px] border"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-hairline)',
+                      color: 'var(--fg-secondary)'
+                    }}
                   >
                     {t}
                   </span>
@@ -111,59 +160,98 @@ export const CredentialsSection: React.FC = () => {
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {activeTab === 'skills' && (
-        <div className="grid md:grid-cols-3 gap-6 animate-fade-in">
+        <motion.div
+          key="skills"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EXPO_EASE }}
+          className="grid md:grid-cols-3 gap-6"
+        >
           {SKILL_CATEGORIES.map((category) => (
-            <div key={category.title} className="hud-frame glass-panel rounded-2xl p-6 space-y-5">
+            <div key={category.title} className="editorial-card rounded-2xl p-6 space-y-5">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/35">
+                <div className="p-2.5 rounded-xl" style={{ backgroundColor: 'var(--accent-soft)' }}>
                   {getSkillIcon(category.icon)}
                 </div>
-                <h3 className="text-lg font-heading font-bold text-white uppercase">{category.title}</h3>
+                <h3 className="text-base font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                  {category.title}
+                </h3>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {category.skills.map((skill) => (
-                  <div key={skill.name} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                      <span className="font-semibold text-white">{skill.name}</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
+                  <div
+                    key={skill.name}
+                    className="p-3.5 rounded-xl border space-y-1.5"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-hairline)'
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold" style={{ color: 'var(--fg-primary)' }}>
+                        {skill.name}
+                      </span>
+                      <span
+                        className="font-mono-meta text-[10px] px-2 py-0.5 rounded-full shrink-0"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent)'
+                        }}
+                      >
                         {skill.experience}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{skill.description}</p>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                      {skill.description}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {activeTab === 'certs' && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-fade-in">
+        <motion.div
+          key="certs"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EXPO_EASE }}
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
           {CERTIFICATES.map((cert) => (
-            <div key={cert.id} className="hud-frame glass-panel rounded-2xl p-5 flex items-start gap-4">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-amber-400 text-black">
+            <div key={cert.id} className="editorial-card rounded-2xl p-5 flex items-start gap-4">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)'
+                }}
+              >
                 <Award className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] font-mono text-amber-300 uppercase">
-                  {cert.issuer} • {cert.date}
+                <div className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+                  {cert.issuer} · {cert.date}
                 </div>
-                <h3 className="text-sm font-heading font-bold text-white uppercase">{cert.title}</h3>
+                <h3 className="text-sm font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                  {cert.title}
+                </h3>
                 {cert.credentialId && (
-                  <div className="text-[11px] font-mono text-zinc-300">
+                  <div className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
                     ID: {cert.credentialId}
                   </div>
                 )}
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
     </section>
   );

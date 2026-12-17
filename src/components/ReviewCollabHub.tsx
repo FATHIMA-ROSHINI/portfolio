@@ -4,13 +4,14 @@ import type { WorkReview } from '../types/portfolio';
 import {
   Star,
   Handshake,
-  MessageSquareHeart,
   Code2,
   Briefcase,
   Send,
   Mail,
   Loader2
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { VIEWPORT_ONCE, fadeUpVariants, staggerParentVariants } from '../utils/motion';
 
 interface ReviewCollabHubProps {
   reviews: WorkReview[];
@@ -80,89 +81,114 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
   };
 
   return (
-    <section id="reviews" className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
-      <div className="max-w-3xl space-y-3 mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300">
-          <MessageSquareHeart className="w-4 h-4" /> REVIEWS &amp; COLLABORATION
+    <section id="reviews" className="py-20 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+      <motion.div
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="max-w-2xl space-y-3 mb-12"
+      >
+        <div className="font-mono-meta text-xs" style={{ color: 'var(--accent)' }}>
+          03 / Reviews &amp; Collaboration
         </div>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white tracking-tight uppercase">
-          Review My Work &amp; <span className="text-gradient-accent">Collaborate</span>
+        <h2 className="font-display text-4xl sm:text-5xl tracking-tight leading-[1.08]" style={{ color: 'var(--fg-primary)' }}>
+          Review my work &amp; <em className="italic">collaborate</em>
         </h2>
-        <p className="text-zinc-400 text-base leading-relaxed">
-          Clients, founders, and engineers can rate any project, leave technical feedback, or start a collaboration directly from live work.
+        <p className="text-base leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+          Clients, founders, and fellow engineers can rate any build, share technical feedback, or propose a collaboration directly from live projects.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="grid md:grid-cols-3 gap-5 mb-12">
-        <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
-            <Briefcase className="w-5 h-5" />
+      <motion.div
+        variants={staggerParentVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        className="grid md:grid-cols-3 gap-5 mb-12"
+      >
+        <motion.div variants={fadeUpVariants} className="editorial-card rounded-2xl p-6 space-y-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
+            <Briefcase className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="font-heading font-bold text-lg text-white uppercase">Hire for a Project</h3>
-          <p className="text-sm text-zinc-400 leading-relaxed">
+          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+            Hire for a Project
+          </h3>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
             Commission a custom website, 3D landing page, Flutter mobile app, or SaaS MVP built from design to deployment.
           </p>
           <button
+            type="button"
             onClick={() =>
               onStartCollab('Inquiry: Hire Fathima for a freelance website, app, or AI project.')
             }
-            className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
+            className="text-xs font-semibold hover:underline"
+            style={{ color: 'var(--accent)' }}
           >
-            Request a Quote →
+            Request a quote →
           </button>
-        </div>
+        </motion.div>
 
-        <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
-            <Handshake className="w-5 h-5" />
+        <motion.div variants={fadeUpVariants} className="editorial-card rounded-2xl p-6 space-y-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
+            <Handshake className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="font-heading font-bold text-lg text-white uppercase">Tech &amp; AI Co-Build</h3>
-          <p className="text-sm text-zinc-400 leading-relaxed">
+          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+            Tech &amp; AI Co-Build
+          </h3>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
             Looking for a web, Flutter, AI/ML, or robotics hardware partner for a startup product or prototype? Let&apos;s build together.
           </p>
           <button
+            type="button"
             onClick={() =>
               onStartCollab('Inquiry: Technical Co-Build / AI, Web, or Robotics Collaboration.')
             }
-            className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
+            className="text-xs font-semibold hover:underline"
+            style={{ color: 'var(--accent)' }}
           >
-            Propose Collaboration →
+            Propose collaboration →
           </button>
-        </div>
+        </motion.div>
 
-        <div className="hud-frame glass-panel rounded-2xl p-6 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
-            <Code2 className="w-5 h-5" />
+        <motion.div variants={fadeUpVariants} className="editorial-card rounded-2xl p-6 space-y-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
+            <Code2 className="w-5 h-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h3 className="font-heading font-bold text-lg text-white uppercase">Project Review</h3>
-          <p className="text-sm text-zinc-400 leading-relaxed">
-            Rate my shipped projects on UI/UX, architecture, AI depth, or real-world impact using the form below.
+          <h3 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+            Project Feedback
+          </h3>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+            Rate shipped projects on UI/UX, architecture, AI depth, or real-world utility using the review form below.
           </p>
           <a
             href="#review-form"
-            className="inline-block text-xs font-mono font-bold text-amber-300 uppercase tracking-wider hover:underline"
+            className="inline-block text-xs font-semibold hover:underline"
+            style={{ color: 'var(--accent)' }}
           >
-            Write a Review ↓
+            Write a review ↓
           </a>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <form
           id="review-form"
           onSubmit={handleSubmit}
-          className="lg:col-span-5 hud-frame glass-panel rounded-2xl p-6 sm:p-7 space-y-4"
+          className="lg:col-span-5 editorial-card rounded-3xl p-6 sm:p-7 space-y-4"
         >
-          <h3 className="text-xl font-heading font-bold text-white uppercase">
+          <h3 className="font-display text-2xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
             Submit Project Review
           </h3>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Project</label>
+            <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+              Project
+            </label>
             <select
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+              className="w-full px-3.5 py-2.5 rounded-xl text-xs input-editorial"
             >
               {PROJECTS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -174,25 +200,29 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-zinc-400 block">Your Name *</label>
+              <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                Your Name *
+              </label>
               <input
                 type="text"
                 required
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
                 placeholder="Your name"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3.5 py-2.5 rounded-xl text-xs input-editorial"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-zinc-400 block">Role / Team</label>
+              <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+                Role / Team
+              </label>
               <input
                 type="text"
                 value={reviewerRole}
                 onChange={(e) => setReviewerRole(e.target.value)}
                 placeholder="e.g. Founder"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                className="w-full px-3.5 py-2.5 rounded-xl text-xs input-editorial"
               />
             </div>
           </div>
@@ -208,9 +238,11 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
                   aria-label={`Rate ${n} stars`}
                 >
                   <Star
-                    className={`w-5 h-5 ${
-                      n <= rating ? 'text-amber-300 fill-amber-300' : 'text-zinc-600'
-                    }`}
+                    className="w-5 h-5"
+                    style={{
+                      color: n <= rating ? 'var(--accent)' : 'var(--border-strong)',
+                      fill: n <= rating ? 'var(--accent)' : 'transparent'
+                    }}
                   />
                 </button>
               ))}
@@ -219,7 +251,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
             <select
               value={focusArea}
               onChange={(e) => setFocusArea(e.target.value as WorkReview['focusArea'])}
-              className="px-3 py-1.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+              className="px-3 py-1.5 rounded-xl text-xs input-editorial"
             >
               {FOCUS_AREAS.map((f) => (
                 <option key={f} value={f}>
@@ -230,23 +262,25 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-zinc-400 block">Review &amp; Feedback *</label>
+            <label className="text-xs font-medium block" style={{ color: 'var(--fg-secondary)' }}>
+              Review &amp; Feedback *
+            </label>
             <textarea
               required
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Share feedback on design, architecture, or how you'd like to collaborate..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/20 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400 resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl text-xs input-editorial resize-none"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-mono text-zinc-400 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs cursor-pointer" style={{ color: 'var(--fg-secondary)' }}>
             <input
               type="checkbox"
               checked={collabInterest}
               onChange={(e) => setCollabInterest(e.target.checked)}
-              className="accent-amber-400"
+              className="accent-[var(--accent)]"
             />
             <span>Interested in collaborating or hiring based on this work</span>
           </label>
@@ -254,7 +288,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-amber-400 text-black font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-amber-300 disabled:opacity-60 transition-colors"
+            className="w-full py-3 rounded-full text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-60 btn-primary"
           >
             {submitting ? (
               <>
@@ -262,24 +296,30 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" /> Publish Review
+                <Send className="w-3.5 h-3.5" /> Publish Review
               </>
             )}
           </button>
 
           {submittedResult && (
-            <div className="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/40 space-y-2 text-xs font-mono">
-              <div className="text-amber-200 font-semibold">
+            <div
+              className="p-3.5 rounded-2xl border space-y-2 text-xs"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent)'
+              }}
+            >
+              <div className="font-semibold" style={{ color: 'var(--fg-primary)' }}>
                 {submittedResult.persistedToDb
-                  ? '✓ Published to public database & notified Fathima!'
+                  ? 'Published to database & notified Fathima.'
                   : submittedResult.emailSent
-                  ? '✓ Saved & emailed directly to Fathima (rxzrosh@gmail.com)!'
-                  : '✓ Saved locally. Send a copy directly to Fathima:'}
+                  ? 'Saved & emailed directly to Fathima (rxzrosh@gmail.com).'
+                  : 'Saved locally. Send a copy directly to Fathima:'}
               </div>
               {!submittedResult.persistedToDb && !submittedResult.emailSent && (
                 <a
                   href={buildMailtoForReview(submittedResult.review)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold uppercase"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold btn-primary"
                 >
                   <Mail className="w-3.5 h-3.5" /> Email Review
                 </a>
@@ -290,16 +330,16 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
 
         <div className="lg:col-span-7 space-y-4">
           {reviews.length === 0 ? (
-            <div className="hud-frame glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="editorial-card rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="space-y-1.5">
-                <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
-                  VERIFIED DELIVERABLES &amp; FEEDBACK
+                <div className="font-mono-meta text-[11px]" style={{ color: 'var(--accent)' }}>
+                  Review Focus Areas
                 </div>
-                <h3 className="text-xl font-heading font-bold text-white uppercase">
-                  What You Can Evaluate &amp; Collaborate On
+                <h3 className="font-display text-2xl sm:text-3xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                  What you can evaluate &amp; collaborate on
                 </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Submitted reviews are emailed directly to Fathima and synced when a review database is connected.
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                  Submitted reviews are sent directly to Fathima&apos;s inbox and synced when a review database is connected.
                 </p>
               </div>
 
@@ -307,7 +347,7 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
                 {[
                   {
                     title: 'UI/UX & 3D Graphics',
-                    detail: 'Responsive layouts, Three.js scenes, GLSL shaders, and editorial event websites.'
+                    detail: 'Responsive layouts, Three.js scenes, GLSL shaders, and custom event websites.'
                   },
                   {
                     title: 'Flutter & Full-Stack Apps',
@@ -322,11 +362,20 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
                     detail: 'ESP32 firmware, BLE sensor control, HC-SR04 ultrasonics & OpenCV navigation.'
                   }
                 ].map((area) => (
-                  <div key={area.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
-                    <div className="text-xs font-mono font-bold text-amber-300 uppercase">
+                  <div
+                    key={area.title}
+                    className="p-4 rounded-2xl border space-y-1"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-hairline)'
+                    }}
+                  >
+                    <div className="text-xs font-semibold" style={{ color: 'var(--fg-primary)' }}>
                       {area.title}
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{area.detail}</p>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--fg-secondary)' }}>
+                      {area.detail}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -334,36 +383,57 @@ export const ReviewCollabHub: React.FC<ReviewCollabHubProps> = ({
           ) : (
             <>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-heading font-bold text-white uppercase">
+                <h3 className="font-display text-2xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
                   Project Reviews ({reviews.length})
                 </h3>
-                <span className="text-[11px] font-mono text-amber-300/80 uppercase tracking-wider">
+                <span className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
                   {reviewsBackendLive ? 'Live Database Synced' : 'Saved Locally'}
                 </span>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 {reviews.map((rev) => (
-                  <div key={rev.id} className="glass-panel rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                  <div key={rev.id} className="editorial-card rounded-2xl p-5 space-y-3 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded text-[10px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/35 truncate max-w-[180px]">
+                        <span
+                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-meta truncate max-w-[180px]"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)'
+                          }}
+                        >
                           {rev.projectTitle}
                         </span>
-                        <span className="flex items-center gap-1 text-xs font-mono text-amber-300 font-bold">
-                          <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" /> {rev.rating}.0
+                        <span className="flex items-center gap-1 text-xs font-mono-meta font-medium" style={{ color: 'var(--fg-primary)' }}>
+                          <Star className="w-3.5 h-3.5" style={{ color: 'var(--accent)', fill: 'var(--accent)' }} /> {rev.rating}.0
                         </span>
                       </div>
 
-                      <p className="text-sm text-zinc-200 leading-relaxed">&quot;{rev.comment}&quot;</p>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-primary)' }}>
+                        &quot;{rev.comment}&quot;
+                      </p>
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-mono">
+                    <div
+                      className="pt-3 border-t flex items-center justify-between gap-2 text-xs"
+                      style={{ borderColor: 'var(--border-hairline)' }}
+                    >
                       <div>
-                        <div className="font-semibold text-white">{rev.reviewerName}</div>
-                        <div className="text-[11px] text-zinc-400">{rev.reviewerRole}</div>
+                        <div className="font-semibold" style={{ color: 'var(--fg-primary)' }}>
+                          {rev.reviewerName}
+                        </div>
+                        <div className="text-[11px]" style={{ color: 'var(--fg-muted)' }}>
+                          {rev.reviewerRole}
+                        </div>
                       </div>
                       {rev.collabInterest && (
-                        <span className="px-2 py-0.5 rounded bg-amber-400 text-black font-bold text-[10px] uppercase">
+                        <span
+                          className="px-2.5 py-0.5 rounded-full text-[10px] font-medium"
+                          style={{
+                            backgroundColor: 'var(--emerald-soft)',
+                            color: 'var(--emerald)'
+                          }}
+                        >
                           Collab Open
                         </span>
                       )}

@@ -1,13 +1,12 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect } from 'react';
+import Lenis from 'lenis';
 import type {
   ThemeName,
-  ThreeDConfig,
   Project,
   WorkReview,
-  CollabDraft,
-  TerminalLog
+  CollabDraft
 } from './types/portfolio';
-import { PERSONAL_INFO, PROJECTS } from './data/portfolioData';
+import { PERSONAL_INFO } from './data/portfolioData';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
@@ -16,24 +15,19 @@ import { ReviewCollabHub } from './components/ReviewCollabHub';
 import { CredentialsSection } from './components/CredentialsSection';
 import { ConnectSection } from './components/ConnectSection';
 import { ProjectReviewModal } from './components/ProjectReviewModal';
-import { DevTerminalDrawer } from './components/DevTerminalDrawer';
 import { fetchPublicReviews, submitWorkReview } from './utils/api';
-import { Terminal as TerminalIcon } from 'lucide-react';
-
-const Scene3DCanvas = lazy(() =>
-  import('./components/Scene3DCanvas').then((m) => ({ default: m.Scene3DCanvas }))
-);
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
+const THEME_STORAGE_KEY = 'fr_portfolio_theme';
 
 export function App() {
-  const [theme, setTheme] = useState<ThemeName>('obsidian-bw');
-  const [threeDConfig, setThreeDConfig] = useState<ThreeDConfig>({
-    enabled: true,
-    shape: 'arcReactor',
-    speed: 1,
-    particleDensity: 'high',
-    interactiveMouse: true
+  const [theme, setTheme] = useState<ThemeName>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === 'dark' || saved === 'light' ? saved : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   const [reviews, setReviews] = useState<WorkReview[]>(() => {
@@ -49,20 +43,40 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'overview' | 'review'>('overview');
   const [collabDraft, setCollabDraft] = useState<CollabDraft | null>(null);
-  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
-
-  const [terminalLogs, setTerminalLogs] = useState<TerminalLog[]>([
-    {
-      id: 'init-1',
-      type: 'system',
-      content: 'Portfolio CLI ready. Type "help" for commands.',
-      timestamp: new Date().toLocaleTimeString()
-    }
-  ]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
   }, [theme]);
+
+  // Lenis buttery-smooth momentum scrolling (disabled when reduced motion is preferred)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true
+    });
+
+    let rafId = 0;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -114,111 +128,18 @@ export function App() {
     document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleNavigateSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleExecuteCommand = (cmd: string) => {
-    const trimmed = cmd.trim();
-    const parts = trimmed.split(' ');
-    const mainCmd = parts[0].toLowerCase();
-    const arg = parts.slice(1).join(' ').toLowerCase();
-
-    if (mainCmd === 'clear') {
-      setTerminalLogs([]);
-      return;
-    }
-
-    let outputText = '';
-    let logType: TerminalLog['type'] = 'output';
-
-    switch (mainCmd) {
-      case 'help':
-        outputText = `Commands:
-• services       : Jump to Services & Scope Builder
-• projects       : List featured & GitHub projects
-• reviews        : Jump to Reviews & Collaboration
-• contact        : Print direct contact channels
-• theme <name>   : obsidian-bw | stealth-matte | titanium-chrome
-• 3d toggle      : Toggle 3D background stage
-• clear          : Clear output`;
-        break;
-      case 'services':
-        handleNavigateSection('services');
-        outputText = 'Navigated to Services & Scope Builder.';
-        logType = 'success';
-        break;
-      case 'projects':
-        handleNavigateSection('work');
-        outputText = PROJECTS.map((p) => `• ${p.title} [${p.category}]`).join('\n');
-        break;
-      case 'reviews':
-        handleNavigateSection('reviews');
-        outputText = `Navigated to Reviews & Collaboration (${reviews.length} reviews).`;
-        logType = 'success';
-        break;
-      case 'contact':
-        handleNavigateSection('connect');
-        outputText = `Email: ${PERSONAL_INFO.email}\nGitHub: ${PERSONAL_INFO.github}\nLinkedIn: ${PERSONAL_INFO.linkedin}`;
-        break;
-      case 'theme':
-        if (['obsidian-bw', 'stealth-matte', 'titanium-chrome'].includes(arg)) {
-          setTheme(arg as ThemeName);
-          outputText = `Theme switched to "${arg}".`;
-          logType = 'success';
-        } else {
-          outputText = 'Themes: obsidian-bw, stealth-matte, titanium-chrome';
-          logType = 'error';
-        }
-        break;
-      case '3d':
-        if (arg === 'toggle') {
-          setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }));
-          outputText = 'Toggled 3D background stage.';
-          logType = 'success';
-        } else {
-          outputText = 'Usage: 3d toggle';
-        }
-        break;
-      default:
-        outputText = `Unknown command "${trimmed}". Type "help".`;
-        logType = 'error';
-        break;
-    }
-
-    setTerminalLogs((prev) => [
-      ...prev,
-      {
-        id: `in-${Date.now()}`,
-        type: 'input',
-        content: trimmed,
-        timestamp: new Date().toLocaleTimeString()
-      },
-      {
-        id: `out-${Date.now() + 1}`,
-        type: logType,
-        content: outputText,
-        timestamp: new Date().toLocaleTimeString()
-      }
-    ]);
-    setIsTerminalOpen(true);
-  };
-
   return (
-    <div className="relative min-h-screen bg-studio-bg stark-grid-bg text-studio-fg font-body selection:bg-amber-400 selection:text-black">
-      <Suspense fallback={null}>
-        <Scene3DCanvas theme={theme} config={threeDConfig} />
-      </Suspense>
-
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--fg-primary)' }}
+    >
       <Navbar
         theme={theme}
-        onThemeChange={setTheme}
-        threeDConfig={threeDConfig}
-        onToggle3D={() => setThreeDConfig((prev) => ({ ...prev, enabled: !prev.enabled }))}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
-      <main className="relative z-10">
-        <HeroSection />
+      <main>
+        <HeroSection theme={theme} />
 
         <ServicesSection onApplyScopeToConnect={setCollabDraft} />
 
@@ -246,30 +167,30 @@ export function App() {
         />
       </main>
 
-      <footer className="relative z-10 border-t border-amber-400/20 bg-black/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
-          <div className="uppercase tracking-wider">
-            © {new Date().getFullYear()} <span className="text-amber-300">{PERSONAL_INFO.name}</span> • Freelance Web, App, AI &amp; Robotics
+      <footer
+        className="border-t transition-colors duration-300"
+        style={{
+          borderColor: 'var(--border-hairline)',
+          backgroundColor: 'var(--bg-page)'
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--fg-secondary)' }}>
+          <div>
+            © {new Date().getFullYear()} <span className="font-semibold" style={{ color: 'var(--fg-primary)' }}>{PERSONAL_INFO.name}</span> · Freelance Web, App, AI &amp; Robotics
           </div>
-          <div className="flex flex-wrap items-center gap-5 uppercase tracking-wider">
-            <a href="#work" className="hover:text-amber-300 transition-colors">
-              Projects
+          <div className="flex flex-wrap items-center gap-5 font-medium">
+            <a href="#services" className="hover:underline">
+              Services
             </a>
-            <a href="#reviews" className="hover:text-amber-300 transition-colors">
+            <a href="#work" className="hover:underline">
+              Work
+            </a>
+            <a href="#reviews" className="hover:underline">
               Reviews
             </a>
-            <a href="#connect" className="hover:text-amber-300 transition-colors">
+            <a href="#connect" className="hover:underline">
               Contact
             </a>
-            <button
-              type="button"
-              onClick={() => setIsTerminalOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/15 hover:border-amber-400/50 hover:text-amber-300 transition-colors"
-              aria-label="Toggle Developer CLI"
-            >
-              <TerminalIcon className="w-3.5 h-3.5 text-amber-300" />
-              <span>Dev CLI</span>
-            </button>
           </div>
         </div>
       </footer>
@@ -282,16 +203,6 @@ export function App() {
         onClose={() => setSelectedProject(null)}
         onAddReview={handleAddReview}
         onCollabWithProject={handleCollabWithProject}
-      />
-
-      <DevTerminalDrawer
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-        logs={terminalLogs}
-        onExecuteCommand={handleExecuteCommand}
-        onClearLogs={() => setTerminalLogs([])}
-        threeDConfig={threeDConfig}
-        onThreeDConfigChange={(part) => setThreeDConfig((prev) => ({ ...prev, ...part }))}
       />
     </div>
   );
