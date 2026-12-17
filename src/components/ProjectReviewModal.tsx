@@ -8,7 +8,9 @@ import {
   Star,
   Handshake,
   MessageSquarePlus,
-  Loader2
+  Loader2,
+  Play,
+  Image as ImageIcon
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -38,6 +40,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
   onCollabWithProject
 }) => {
   const [tab, setTab] = useState<'overview' | 'review'>(initialTab);
+  const [liveEmbed, setLiveEmbed] = useState(false);
   const [reviewerName, setReviewerName] = useState('');
   const [reviewerRole, setReviewerRole] = useState('');
   const [rating, setRating] = useState(5);
@@ -174,7 +177,7 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
 
               {tab === 'overview' ? (
                 <div className="space-y-6">
-                  {/* Dotted Blueprint Stage + Clipped Media Reveal */}
+                  {/* Dotted Blueprint Stage + Clipped Media Reveal / Live Interactive Iframe */}
                   <motion.div
                     initial={{ clipPath: 'inset(100% 0 0 0)' }}
                     animate={{ clipPath: 'inset(0% 0 0 0)' }}
@@ -182,22 +185,51 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
                     className="case-stage-dots relative aspect-video rounded-md overflow-hidden border"
                     style={{ borderColor: 'var(--case-line)' }}
                   >
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover"
-                    />
+                    {liveEmbed && project.demoUrl ? (
+                      <iframe
+                        src={project.demoUrl}
+                        title={`${project.title} live preview`}
+                        className="w-full h-full border-0 bg-black"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                     {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="absolute bottom-3.5 left-3.5 px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-transform hover:scale-105"
-                        style={{ backgroundColor: 'var(--case-accent)', color: '#0c0c0d' }}
-                      >
-                        <span>Open live site</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                      <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setLiveEmbed((prev) => !prev)}
+                          className="px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-transform hover:scale-105 shadow-md"
+                          style={{ backgroundColor: 'var(--case-accent)', color: '#0c0c0d' }}
+                        >
+                          {liveEmbed ? (
+                            <>
+                              <ImageIcon className="w-3.5 h-3.5" />
+                              <span>Show Preview Image</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5" />
+                              <span>Interact Live Here</span>
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={project.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-md"
+                          style={{ backgroundColor: 'var(--case-fg)', color: 'var(--case-bg)' }}
+                        >
+                          <span>New tab</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
                     )}
                   </motion.div>
 
@@ -250,6 +282,25 @@ export const ProjectReviewModal: React.FC<ProjectReviewModalProps> = ({
                       ))}
                     </ul>
                   </div>
+
+                  {project.diagramUrl && (
+                    <div className="space-y-2.5 pt-2">
+                      <h4 className="font-mono-meta text-[11px]" style={{ color: 'var(--case-secondary)' }}>
+                        Hardware schematic
+                      </h4>
+                      <div
+                        className="case-stage-dots rounded-md border p-4 overflow-hidden"
+                        style={{ borderColor: 'var(--case-line)' }}
+                      >
+                        <img
+                          src={project.diagramUrl}
+                          alt={`${project.title} hardware schematic`}
+                          loading="lazy"
+                          className="w-full h-auto rounded"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-6">

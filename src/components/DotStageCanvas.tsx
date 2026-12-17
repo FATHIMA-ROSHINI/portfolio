@@ -102,56 +102,56 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       const gy = Math.floor(idx / cols1) / Math.max(rows1 - 1, 1);
       const p1 = {
         x: w * (0.08 + gx * 0.84),
-        y: h * (0.18 + gy * 0.64) + Math.sin(gx * Math.PI * 3) * 18,
-        r: 1.15,
-        a: 0.22
+        y: h * (0.16 + gy * 0.68) + Math.sin(gx * Math.PI * 3) * 20,
+        r: 1.25,
+        a: 0.34
       };
 
       // Page 2 (Work): Flowing diagonal ribbon sweeping right-to-left
       const angle2 = tNorm * Math.PI * 4.5;
       const p2 = {
         x: w * (0.06 + tNorm * 0.88),
-        y: h * 0.5 + Math.sin(angle2) * (h * 0.24) + (colNorm - 0.5) * 95,
-        r: 1.35,
-        a: 0.28
+        y: h * 0.5 + Math.sin(angle2) * (h * 0.25) + (colNorm - 0.5) * 105,
+        r: 1.45,
+        a: 0.38
       };
 
       // Page 3 (Archive): Structured Swiss horizontal index lines
       const band3 = idx % 8;
       const p3 = {
-        x: w * (0.1 + ((idx / 8) / Math.max(total / 8, 1)) * 0.8),
-        y: h * (0.2 + (band3 / 7) * 0.58),
-        r: 1.1,
-        a: 0.22
+        x: w * (0.08 + ((idx / 8) / Math.max(total / 8, 1)) * 0.84),
+        y: h * (0.18 + (band3 / 7) * 0.62),
+        r: 1.2,
+        a: 0.34
       };
 
       // Page 4 (Reviews): Soft concentric orbital rings on the right-center
       const ring = idx % 5;
-      const ringRadius = (Math.min(w, h) * (0.14 + ring * 0.08));
+      const ringRadius = (Math.min(w, h) * (0.14 + ring * 0.085));
       const theta = tNorm * Math.PI * 2 * 14 + ring;
       const p4 = {
-        x: w * 0.62 + Math.cos(theta) * ringRadius,
+        x: w * 0.65 + Math.cos(theta) * ringRadius,
         y: h * 0.48 + Math.sin(theta) * ringRadius,
-        r: 1.25,
-        a: 0.26
+        r: 1.35,
+        a: 0.38
       };
 
       // Page 5 (Background): Rising diagonal timeline arcs
       const p5 = {
-        x: w * (0.12 + colNorm * 0.78),
-        y: h * (0.78 - colNorm * 0.54) + (rowNorm - 0.5) * 110,
-        r: 1.25,
-        a: 0.24
+        x: w * (0.1 + colNorm * 0.8),
+        y: h * (0.78 - colNorm * 0.56) + (rowNorm - 0.5) * 115,
+        r: 1.35,
+        a: 0.36
       };
 
       // Page 6 (Contact): Warm converging spotlight halo on the right
       const theta6 = tNorm * Math.PI * 2 * 11;
-      const rad6 = Math.sqrt(rowNorm) * Math.min(w, h) * 0.34;
+      const rad6 = Math.sqrt(rowNorm) * Math.min(w, h) * 0.36;
       const p6 = {
-        x: w * 0.68 + Math.cos(theta6) * rad6,
+        x: w * 0.72 + Math.cos(theta6) * rad6,
         y: h * 0.48 + Math.sin(theta6) * rad6,
-        r: 1.3,
-        a: 0.3
+        r: 1.4,
+        a: 0.42
       };
 
       return [p1, p2, p3, p4, p5, p6];
@@ -167,12 +167,12 @@ export const DotStageCanvas: React.FC<DotStageCanvasProps> = ({
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
 
-      // Compute centered portrait stage rect
+      // Compute centered portrait stage rect sized to fit cleanly within 100vh laptops
       const isDesktop = viewW >= 1024;
-      const boxW = isDesktop ? Math.min(410, viewW * 0.31) : Math.min(310, viewW * 0.76);
-      const boxH = Math.min(boxW * 1.16, viewH * (isDesktop ? 0.64 : 0.44));
+      const boxW = isDesktop ? Math.min(390, viewW * 0.3) : Math.min(280, viewW * 0.72);
+      const boxH = Math.min(boxW * 1.12, viewH * (isDesktop ? 0.53 : 0.37));
       const boxX = (viewW - boxW) * 0.5;
-      const boxY = isDesktop ? Math.max(76, (viewH - boxH) * 0.42) : 74;
+      const boxY = isDesktop ? Math.max(66, (viewH - boxH) * 0.33) : 64;
       portraitBox = { x: boxX, y: boxY, w: boxW, h: boxH };
 
       const gridStep = isDesktop ? 6.5 : 6.2;

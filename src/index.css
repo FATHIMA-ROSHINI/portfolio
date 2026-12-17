@@ -91,7 +91,7 @@ body {
 }
 
 .editorial-card {
-  background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-hairline);

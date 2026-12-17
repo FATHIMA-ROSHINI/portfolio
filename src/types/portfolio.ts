@@ -18,6 +18,7 @@ export interface Project {
   featured: boolean;
   demoUrl?: string;
   githubUrl?: string;
+  diagramUrl?: string;
   image: string;
   impactMetric: string;
   year: string;

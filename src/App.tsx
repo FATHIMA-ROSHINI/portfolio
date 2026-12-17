@@ -40,6 +40,14 @@ const slideVariants = {
   })
 };
 
+function getPageFromHash(): number {
+  if (typeof window === 'undefined') return 0;
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (!hash) return 0;
+  const idx = RAIL_STOPS.findIndex((s) => s.id === hash);
+  return idx >= 0 ? idx : 0;
+}
+
 export function App() {
   const [theme, setTheme] = useState<ThemeName>(() => {
     try {
@@ -50,7 +58,7 @@ export function App() {
     }
   });
 
-  const [activePage, setActivePage] = useState(0);
+  const [activePage, setActivePage] = useState<number>(() => getPageFromHash());
   const [direction, setDirection] = useState(1);
   const [hasPortraitInteracted, setHasPortraitInteracted] = useState(false);
 
@@ -73,14 +81,31 @@ export function App() {
   const wheelAccumRef = useRef(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const navigateToPage = useCallback((targetPage: number) => {
+  const navigateToPage = useCallback((targetPage: number, updateHash = true) => {
     setActivePage((prev) => {
       const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, targetPage));
       if (clamped === prev) return prev;
       setDirection(clamped > prev ? 1 : -1);
+      if (updateHash && typeof window !== 'undefined') {
+        const stopId = RAIL_STOPS[clamped].id;
+        const nextHash = clamped === 0 ? window.location.pathname + window.location.search : `#${stopId}`;
+        window.history.pushState(null, '', nextHash);
+      }
       return clamped;
     });
   }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      navigateToPage(getPageFromHash(), false);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onHashChange);
+    };
+  }, [navigateToPage]);
 
   useEffect(() => {
     if (panelScrollRef.current) {

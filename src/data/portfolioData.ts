@@ -154,8 +154,10 @@ export const PROJECTS: Project[] = [
     category: 'Hardware & IoT',
     featured: true,
     githubUrl: 'https://github.com/FATHIMA-ROSHINI/chathuranga-AI-Hardware-',
+    diagramUrl:
+      'https://raw.githubusercontent.com/FATHIMA-ROSHINI/chathuranga-AI-Hardware-/main/circuit-diagram.svg',
     image:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+      'https://raw.githubusercontent.com/FATHIMA-ROSHINI/chathuranga-AI-Hardware-/main/IMG-20261007-WA0044.jpg',
     impactMetric: 'ESP32 + BLE + FLUTTER',
     year: '2026',
     highlights: [

@@ -29,8 +29,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="relative min-h-full flex flex-col justify-between pt-6 pb-24 sm:pt-8 sm:pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
-      <div className="flex-1 grid lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+    <section className="relative min-h-[calc(100vh-3.5rem)] flex flex-col justify-between pt-4 pb-20 sm:pt-6 sm:pb-24 px-5 sm:px-8 max-w-7xl mx-auto">
+      <div className="flex-1 grid lg:grid-cols-12 gap-6 items-center">
         {/* Left Editorial Column */}
         <motion.div
           initial={{ opacity: 0, x: -18 }}
@@ -78,7 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </motion.div>
 
         {/* Center Open Stage for DotStageCanvas Portrait */}
-        <div className="lg:col-span-5 order-1 lg:order-2 flex items-end justify-center min-h-[330px] sm:min-h-[390px] lg:min-h-[450px] relative pointer-events-none">
+        <div className="lg:col-span-5 order-1 lg:order-2 flex items-end justify-center min-h-[270px] sm:min-h-[330px] lg:min-h-[380px] relative pointer-events-none">
           <div
             className={`mb-2 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md transition-opacity duration-500 ${
               hasPortraitInteracted ? 'opacity-0' : 'opacity-100'
@@ -184,9 +184,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Bold Editorial Name Banner + Stats Strip */}
-      <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="font-display text-3xl sm:text-5xl lg:text-6xl leading-[0.95] uppercase tracking-tight font-extrabold" style={{ color: 'var(--fg-primary)' }}>
+      <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="font-display text-3xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] uppercase tracking-tight font-extrabold" style={{ color: 'var(--fg-primary)' }}>
             {PERSONAL_INFO.name}
           </div>
 
