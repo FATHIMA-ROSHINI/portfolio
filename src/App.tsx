@@ -15,6 +15,7 @@ import { ReviewCollabHub } from './components/ReviewCollabHub';
 import { CredentialsSection } from './components/CredentialsSection';
 import { ConnectSection } from './components/ConnectSection';
 import { ProjectReviewModal } from './components/ProjectReviewModal';
+import { SectionRail } from './components/SectionRail';
 import { fetchPublicReviews, submitWorkReview } from './utils/api';
 
 const REVIEWS_STORAGE_KEY = 'fathima_portfolio_reviews_v1';
@@ -24,9 +25,9 @@ export function App() {
   const [theme, setTheme] = useState<ThemeName>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === 'dark' || saved === 'light' ? saved : 'light';
+      return saved === 'light' || saved === 'dark' ? saved : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -53,7 +54,7 @@ export function App() {
     }
   }, [theme]);
 
-  // Lenis buttery-smooth momentum scrolling (disabled when reduced motion is preferred)
+  // Lenis smooth momentum scrolling
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
@@ -135,7 +136,7 @@ export function App() {
     >
       <Navbar
         theme={theme}
-        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       />
 
       <main>
@@ -168,13 +169,13 @@ export function App() {
       </main>
 
       <footer
-        className="border-t transition-colors duration-300"
+        className="border-t transition-colors duration-300 pb-20 md:pb-24"
         style={{
           borderColor: 'var(--border-hairline)',
           backgroundColor: 'var(--bg-page)'
         }}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--fg-secondary)' }}>
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--fg-secondary)' }}>
           <div>
             © {new Date().getFullYear()} <span className="font-semibold" style={{ color: 'var(--fg-primary)' }}>{PERSONAL_INFO.name}</span> · Freelance Web, App, AI &amp; Robotics
           </div>
@@ -194,6 +195,8 @@ export function App() {
           </div>
         </div>
       </footer>
+
+      <SectionRail />
 
       <ProjectReviewModal
         key={selectedProject ? `${selectedProject.id}-${modalInitialTab}` : 'closed-modal'}

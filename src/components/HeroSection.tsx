@@ -1,32 +1,27 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import type { ThemeName } from '../types/portfolio';
-import { AmbientHeroCanvas } from './AmbientHeroCanvas';
+import { DotPortraitCanvas } from './DotPortraitCanvas';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import {
+  ArrowDown,
   ArrowUpRight,
-  ArrowDownRight,
   Check,
   Copy,
   Mail,
-  MapPin
+  Sparkles,
+  Image as ImageIcon
 } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
-import { EXPO_EASE, maskLineVariants } from '../utils/motion';
+import { motion } from 'motion/react';
+import { EXPO_EASE } from '../utils/motion';
 
 interface HeroSectionProps {
   theme: ThemeName;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
+  const [portraitMode, setPortraitMode] = useState<'dots' | 'photo'>('dots');
   const [copied, setCopied] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start']
-  });
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, 36]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
@@ -35,245 +30,221 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
   };
 
   return (
-    <section ref={heroRef} id="top" className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
-      <AmbientHeroCanvas theme={theme} />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left Editorial Statement */}
-          <div className="lg:col-span-7 space-y-7">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EXPO_EASE }}
-              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-hairline)',
-                color: 'var(--fg-secondary)'
-              }}
-            >
+    <section id="top" className="relative pt-10 pb-16 sm:pt-14 sm:pb-24 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Editorial Column (inspired by andreysol.in) */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EXPO_EASE }}
+            className="lg:col-span-4 space-y-6 order-2 lg:order-1"
+          >
+            <div className="inline-flex items-center gap-2 font-mono-meta text-xs" style={{ color: 'var(--fg-secondary)' }}>
               <span
                 className="w-2 h-2 rounded-full animate-pulse"
                 style={{ backgroundColor: 'var(--emerald)' }}
               />
-              <span>Available for freelance &amp; collaborations</span>
-            </motion.div>
-
-            <div className="space-y-5">
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] leading-[1.03] tracking-tight" style={{ color: 'var(--fg-primary)' }}>
-                <span className="block overflow-hidden pb-1">
-                  <motion.span
-                    custom={0.06}
-                    variants={maskLineVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="block"
-                  >
-                    Crafting thoughtful <em className="italic" style={{ color: 'var(--accent)' }}>websites,</em>
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden pb-1">
-                  <motion.span
-                    custom={0.16}
-                    variants={maskLineVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="block"
-                  >
-                    Flutter apps, <em className="italic" style={{ color: 'var(--accent)' }}>AI systems</em>
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden pb-1">
-                  <motion.span
-                    custom={0.26}
-                    variants={maskLineVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="block"
-                  >
-                    &amp; robotics hardware.
-                  </motion.span>
-                </span>
-              </h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.34, ease: EXPO_EASE }}
-                className="text-base sm:text-lg leading-relaxed max-w-xl"
-                style={{ color: 'var(--fg-secondary)' }}
-              >
-                I&apos;m <strong className="font-semibold" style={{ color: 'var(--fg-primary)' }}>{PERSONAL_INFO.name}</strong> — Full-Stack Developer, AI/ML Engineer, and Robotics Builder. I partner with founders and teams to take ideas from clean prototypes to live, production-ready products.
-              </motion.p>
+              <span>Available for freelance</span>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.44, ease: EXPO_EASE }}
-              className="flex flex-wrap items-center gap-3.5"
-            >
-              <a
-                href="#connect"
-                className="px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 btn-primary"
+            <div className="space-y-4">
+              <h1 className="sr-only">{PERSONAL_INFO.name} — Freelance Web, App, AI &amp; Robotics Developer</h1>
+              <p
+                className="text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.15]"
+                style={{ color: 'var(--fg-primary)' }}
               >
-                <span>Start a Project</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+                Freelance developer,{' '}
+                <span className="whitespace-nowrap" style={{ color: 'var(--accent)' }}>
+                  AI &amp; robotics builder.
+                </span>
+              </p>
+              <p className="text-sm sm:text-[15px] leading-relaxed max-w-sm" style={{ color: 'var(--fg-secondary)' }}>
+                I build custom websites, cross-platform Flutter apps, applied AI/ML systems, and ESP32 hardware prototypes. Below are my services, shipped builds, and GitHub work.
+              </p>
+            </div>
 
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#work"
-                className="px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 btn-secondary"
+                className="px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 btn-primary"
               >
-                <span>View Selected Work</span>
-                <ArrowDownRight className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                <span>Explore work</span>
+                <ArrowDown className="w-3.5 h-3.5" />
               </a>
-            </motion.div>
-          </div>
+              <span className="font-mono-meta text-xs" style={{ color: 'var(--fg-muted)' }}>
+                or scroll down
+              </span>
+            </div>
+          </motion.div>
 
-          {/* Right Editorial Profile Frame */}
+          {/* Center Interactive Dot-Portrait / Studio Photo Stage */}
           <motion.div
-            style={{ y: portraitY }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.2, ease: EXPO_EASE }}
-            className="lg:col-span-5"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, ease: EXPO_EASE }}
+            className="lg:col-span-5 order-1 lg:order-2"
           >
-            <div className="editorial-card rounded-3xl p-4 sm:p-5 space-y-4">
-              <div className="relative h-80 sm:h-96 rounded-2xl overflow-hidden group" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                <img
-                  src={PERSONAL_INFO.avatarFull}
-                  alt={PERSONAL_INFO.name}
-                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: 'linear-gradient(to top, rgba(17,17,16,0.72) 0%, rgba(17,17,16,0.12) 45%, transparent 100%)'
-                  }}
-                />
-
-                <div className="absolute top-3.5 left-3.5">
-                  <span
-                    className="px-3 py-1 rounded-full text-[11px] font-mono-meta font-medium backdrop-blur-md"
-                    style={{
-                      backgroundColor: 'rgba(22, 22, 20, 0.78)',
-                      color: '#FAF9F6'
-                    }}
-                  >
-                    FREELANCE WEB, AI &amp; ROBOTICS
-                  </span>
-                </div>
-
-                <div
-                  className="absolute bottom-3.5 left-3.5 right-3.5 p-3.5 rounded-2xl backdrop-blur-md flex items-center gap-3 border"
-                  style={{
-                    backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
-                    borderColor: 'var(--border-hairline)'
-                  }}
-                >
-                  <img
-                    src={PERSONAL_INFO.avatarPortrait}
-                    alt="Fathima Roshini portrait"
-                    className="w-11 h-11 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm truncate" style={{ color: 'var(--fg-primary)' }}>
-                      {PERSONAL_INFO.name}
-                    </div>
-                    <div className="text-xs flex items-center gap-1 truncate" style={{ color: 'var(--fg-secondary)' }}>
-                      <MapPin className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
-                      <span>Kerala, India · Remote Worldwide</span>
-                    </div>
-                  </div>
-                </div>
+            <div className="relative mx-auto w-full max-w-[440px] aspect-[4/4.6] rounded-3xl overflow-hidden border" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-page)' }}>
+              {/* Dot-matrix canvas layer */}
+              <div
+                className={`absolute inset-0 transition-opacity duration-500 ${
+                  portraitMode === 'dots' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              >
+                <DotPortraitCanvas imageSrc={PERSONAL_INFO.avatarFull} theme={theme} />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              {/* Crisp studio photo layer */}
+              <img
+                src={PERSONAL_INFO.avatarFull}
+                alt={PERSONAL_INFO.name}
+                className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 ${
+                  portraitMode === 'photo' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              />
+
+              {/* Subtle mode toggle */}
+              <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1 p-1 rounded-full border backdrop-blur-md" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)', borderColor: 'var(--border-hairline)' }}>
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-mono-meta transition-colors hover:bg-[var(--bg-subtle)]"
-                  style={{
-                    borderColor: 'var(--border-hairline)',
-                    color: 'var(--fg-primary)'
-                  }}
-                  title="Copy email address"
+                  onClick={() => setPortraitMode('dots')}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-mono-meta inline-flex items-center gap-1 transition-colors"
+                  style={
+                    portraitMode === 'dots'
+                      ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                      : { color: 'var(--fg-secondary)' }
+                  }
                 >
-                  <Mail className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                  <span className="truncate max-w-[185px]">{PERSONAL_INFO.email}</span>
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5" style={{ color: 'var(--emerald)' }} />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" style={{ color: 'var(--fg-muted)' }} />
-                  )}
+                  <Sparkles className="w-3 h-3" />
+                  <span>Dots</span>
                 </button>
-
-                <div className="flex items-center gap-2">
-                  <a
-                    href={PERSONAL_INFO.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-full border transition-colors hover:bg-[var(--bg-subtle)]"
-                    style={{
-                      borderColor: 'var(--border-hairline)',
-                      color: 'var(--fg-primary)'
-                    }}
-                    aria-label="GitHub"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={PERSONAL_INFO.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-full border transition-colors hover:bg-[var(--bg-subtle)]"
-                    style={{
-                      borderColor: 'var(--border-hairline)',
-                      color: 'var(--fg-primary)'
-                    }}
-                    aria-label="LinkedIn"
-                  >
-                    <LinkedinIcon className="w-4 h-4" />
-                  </a>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPortraitMode('photo')}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-mono-meta inline-flex items-center gap-1 transition-colors"
+                  style={
+                    portraitMode === 'photo'
+                      ? { backgroundColor: 'var(--fg-primary)', color: 'var(--bg-page)' }
+                      : { color: 'var(--fg-secondary)' }
+                  }
+                >
+                  <ImageIcon className="w-3 h-3" />
+                  <span>Photo</span>
+                </button>
               </div>
+
+              <div
+                className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full font-mono-meta text-[10px] border backdrop-blur-md pointer-events-none"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--fg-secondary)'
+                }}
+              >
+                {portraitMode === 'dots' ? 'Move cursor over portrait' : 'Kerala, India · Remote'}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Quick Spec & Direct Links Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: EXPO_EASE }}
+            className="lg:col-span-3 space-y-6 order-3"
+          >
+            <div>
+              <div className="font-mono-meta text-[11px] mb-2" style={{ color: 'var(--fg-muted)' }}>
+                Focus areas
+              </div>
+              <ul className="space-y-1.5 text-sm" style={{ color: 'var(--fg-primary)' }}>
+                {['Websites & 3D WebGL', 'Cross-Platform Flutter Apps', 'Applied AI, ML & Agents', 'ESP32 & Robotics Hardware'].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <span className="w-2 h-[1px]" style={{ backgroundColor: 'var(--accent)' }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pt-4 border-t space-y-2.5" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div className="font-mono-meta text-[11px]" style={{ color: 'var(--fg-muted)' }}>
+                Direct contact
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border text-xs font-mono-meta transition-colors hover:bg-[var(--bg-subtle)]"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--fg-primary)'
+                }}
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="truncate">{PERSONAL_INFO.email}</span>
+                </span>
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--emerald)' }} />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--fg-muted)' }} />
+                )}
+              </button>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={PERSONAL_INFO.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2 px-3 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 btn-secondary"
+                >
+                  <GithubIcon className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href={PERSONAL_INFO.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2 px-3 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 btn-secondary"
+                >
+                  <LinkedinIcon className="w-3.5 h-3.5" />
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+
+              <a
+                href="#connect"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 btn-primary"
+              >
+                <span>Start a Project</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </motion.div>
         </div>
 
-        {/* Clean Architectural Key Metrics Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.5, ease: EXPO_EASE }}
-          className="mt-16 grid grid-cols-2 lg:grid-cols-4 border-t border-b"
-          style={{ borderColor: 'var(--border-hairline)' }}
-        >
-          {PERSONAL_INFO.stats.map((stat, idx) => (
-            <div
-              key={stat.label}
-              className={`py-6 px-4 sm:px-6 ${
-                idx % 2 === 1 ? 'border-l lg:border-l' : idx > 0 ? 'lg:border-l' : ''
-              } ${idx >= 2 ? 'border-t lg:border-t-0' : ''}`}
-              style={{ borderColor: 'var(--border-hairline)' }}
-            >
-              <div className="font-mono-meta text-[11px] mb-1" style={{ color: 'var(--fg-muted)' }}>
-                0{idx + 1}
-              </div>
-              <div className="font-display text-3xl sm:text-4xl tracking-tight" style={{ color: 'var(--fg-primary)' }}>
-                {stat.value}
-              </div>
-              <div className="text-xs font-semibold mt-1" style={{ color: 'var(--fg-primary)' }}>
-                {stat.label}
-              </div>
-              <div className="text-xs mt-0.5" style={{ color: 'var(--fg-secondary)' }}>
-                {stat.detail}
-              </div>
+        {/* Condensed Editorial Name Banner + Stats Strip */}
+        <div className="mt-14 pt-8 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div className="font-display text-4xl sm:text-6xl lg:text-7xl leading-[0.92] uppercase tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+              {PERSONAL_INFO.name}
             </div>
-          ))}
-        </motion.div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 lg:gap-8 shrink-0">
+              {PERSONAL_INFO.stats.map((stat) => (
+                <div key={stat.label}>
+                  <div className="font-display text-2xl sm:text-3xl leading-none" style={{ color: 'var(--fg-primary)' }}>
+                    {stat.value}
+                  </div>
+                  <div className="font-mono-meta text-[11px] mt-1.5" style={{ color: 'var(--fg-secondary)' }}>
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

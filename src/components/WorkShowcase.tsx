@@ -27,6 +27,11 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [hoverPreview, setHoverPreview] = useState<{
+    project: Project;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const filteredProjects = PROJECTS.filter((project) => {
     const matchesCategory = selectedCategory === 'All' || project.category === selectedCategory;
@@ -55,7 +60,7 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
   };
 
   return (
-    <section id="work" className="py-20 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+    <section id="work" className="py-20 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
       <motion.div
         variants={fadeUpVariants}
         initial="hidden"
@@ -321,10 +326,17 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
               <div
                 className="editorial-card rounded-2xl divide-y overflow-hidden"
                 style={{ borderColor: 'var(--border-hairline)' }}
+                onMouseLeave={() => setHoverPreview(null)}
               >
                 {archiveRows.map((project) => (
                   <div
                     key={project.id}
+                    onMouseEnter={(e) =>
+                      setHoverPreview({ project, x: e.clientX, y: e.clientY })
+                    }
+                    onMouseMove={(e) =>
+                      setHoverPreview({ project, x: e.clientX, y: e.clientY })
+                    }
                     className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors hover:bg-[var(--bg-subtle)]"
                     style={{ borderColor: 'var(--border-hairline)' }}
                   >
@@ -373,6 +385,29 @@ export const WorkShowcase: React.FC<WorkShowcaseProps> = ({
                 ))}
               </div>
             </motion.div>
+          )}
+          {/* Floating Cursor Preview for Archive Index Rows (desktop pointer) */}
+          {hoverPreview && (
+            <div
+              aria-hidden="true"
+              className="hidden lg:block fixed z-30 pointer-events-none w-72 rounded-xl overflow-hidden border shadow-2xl transition-opacity duration-200"
+              style={{
+                left: Math.min(hoverPreview.x + 24, window.innerWidth - 310),
+                top: Math.max(hoverPreview.y - 100, 76),
+                borderColor: 'var(--border-strong)',
+                backgroundColor: 'var(--bg-surface)'
+              }}
+            >
+              <img
+                src={hoverPreview.project.image}
+                alt=""
+                className="w-full h-40 object-cover grayscale contrast-110"
+              />
+              <div className="px-3.5 py-2.5 flex items-center justify-between font-mono-meta text-[11px]" style={{ color: 'var(--fg-primary)' }}>
+                <span className="truncate">{hoverPreview.project.title}</span>
+                <span style={{ color: 'var(--accent)' }}>{hoverPreview.project.year}</span>
+              </div>
+            </div>
           )}
         </>
       )}
